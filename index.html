@@ -4,393 +4,425 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Analisa Gap & Penyempurnaan SOP Kredit Pensiun</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --navy:       #0B1F3A;
-    --navy-mid:   #122952;
-    --navy-light: #1A3A6B;
-    --accent:     #C49A2A;
-    --accent-lt:  #E8C45A;
-    --sky:        #4A90D9;
-    --sky-lt:     #7BB3E8;
-    --white:      #F8F9FC;
-    --gray-lt:    #E4E9F2;
-    --gray-mid:   #B0BCCE;
-    --text-dark:  #0D1B2E;
-    --text-body:  #2C3E5A;
-    --red:        #C0392B;
-    --yellow:     #D4A017;
-    --green:      #1E7E4A;
-    --sidebar-w:  280px;
-  }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--white); overflow: hidden; }
+/* ─── DESIGN TOKENS ───────────────────────────────── */
+:root {
+  --bg:        #F0F4FA;
+  --surface:   #FFFFFF;
+  --surface2:  #F7F9FC;
+  --border:    #DDE4EF;
 
-  /* ── SIDEBAR ── */
-  #sidebar {
-    position: fixed; left: 0; top: 0; height: 100vh; width: var(--sidebar-w);
-    background: linear-gradient(180deg, #08172E 0%, #0F2244 60%, #0B1F3A 100%);
-    border-right: 1px solid rgba(196,154,42,0.25);
-    display: flex; flex-direction: column; z-index: 100;
-    box-shadow: 4px 0 32px rgba(0,0,0,0.5);
-  }
-  .sidebar-logo {
-    padding: 28px 24px 20px;
-    border-bottom: 1px solid rgba(196,154,42,0.2);
-  }
-  .sidebar-logo .brand { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--accent); letter-spacing: 0.04em; line-height: 1.3; }
-  .sidebar-logo .sub { font-size: 11px; color: var(--gray-mid); margin-top: 4px; letter-spacing: 0.06em; text-transform: uppercase; }
+  --navy:      #1B3A6B;
+  --navy-dk:   #0F2447;
+  --navy-lt:   #2B5BA8;
 
-  .nav-list { flex: 1; overflow-y: auto; padding: 16px 0; }
-  .nav-list::-webkit-scrollbar { width: 4px; }
-  .nav-list::-webkit-scrollbar-thumb { background: rgba(196,154,42,0.3); border-radius: 2px; }
+  --sky:       #2B85D8;
+  --sky-lt:    #EBF4FF;
+  --sky-mid:   #A8CFF5;
 
-  .nav-section-label {
-    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--gray-mid); padding: 14px 24px 6px; opacity: 0.7;
-  }
-  .nav-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 20px 10px 24px; cursor: pointer;
-    transition: all 0.22s ease; position: relative;
-    border-left: 3px solid transparent;
-    font-size: 13px; color: var(--gray-mid); font-weight: 400;
-    line-height: 1.35;
-  }
-  .nav-item:hover { color: var(--white); background: rgba(255,255,255,0.04); border-left-color: rgba(196,154,42,0.4); }
-  .nav-item.active { color: var(--white); background: rgba(74,144,217,0.12); border-left-color: var(--accent); font-weight: 500; }
-  .nav-item .nav-icon { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; background: rgba(255,255,255,0.06); }
-  .nav-item.active .nav-icon { background: rgba(196,154,42,0.2); }
-  .nav-num { font-size: 10px; color: rgba(255,255,255,0.3); margin-left: auto; font-variant-numeric: tabular-nums; }
+  --gold:      #D9901A;
+  --gold-lt:   #FFF3DC;
+  --gold-mid:  #F0C060;
 
-  .sidebar-footer { padding: 18px 24px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 11px; color: rgba(255,255,255,0.3); }
+  --green:     #1A7A4A;
+  --green-lt:  #E6F7EE;
+  --green-mid: #52BF87;
 
-  /* ── MAIN CONTENT ── */
-  #main { margin-left: var(--sidebar-w); height: 100vh; overflow: hidden; position: relative; }
-  .slide { position: absolute; inset: 0; overflow-y: auto; padding: 48px 56px; opacity: 0; pointer-events: none; transform: translateY(16px); transition: opacity 0.38s ease, transform 0.38s ease; }
-  .slide.active { opacity: 1; pointer-events: all; transform: translateY(0); }
-  .slide::-webkit-scrollbar { width: 6px; }
-  .slide::-webkit-scrollbar-thumb { background: rgba(196,154,42,0.3); border-radius: 3px; }
+  --red:       #C0392B;
+  --red-lt:    #FEECEB;
+  --red-mid:   #E07B72;
 
-  /* ── BOTTOM NAV ── */
-  #nav-bar {
-    position: fixed; bottom: 0; left: var(--sidebar-w); right: 0;
-    height: 52px; background: rgba(8,23,46,0.94); backdrop-filter: blur(10px);
-    border-top: 1px solid rgba(196,154,42,0.15);
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 40px; z-index: 50;
-  }
-  .nav-btn {
-    display: flex; align-items: center; gap: 8px; padding: 8px 20px;
-    border-radius: 6px; border: 1px solid rgba(196,154,42,0.3);
-    background: transparent; color: var(--accent-lt); font-family: 'DM Sans', sans-serif;
-    font-size: 13px; cursor: pointer; transition: all 0.2s;
-    font-weight: 500; letter-spacing: 0.02em;
-  }
-  .nav-btn:hover { background: rgba(196,154,42,0.1); border-color: var(--accent); }
-  .nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
-  .slide-counter { font-size: 12px; color: var(--gray-mid); letter-spacing: 0.06em; }
-  .slide-counter span { color: var(--accent-lt); font-weight: 600; }
+  --amber:     #B86B00;
+  --amber-lt:  #FFF7E6;
+  --amber-mid: #F0A830;
 
-  /* ── TYPOGRAPHY ── */
-  .section-tag {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--accent); font-weight: 600; margin-bottom: 16px;
-  }
-  .section-tag::before { content: ''; width: 24px; height: 1.5px; background: var(--accent); display: block; }
-  h1 { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; line-height: 1.15; color: var(--white); margin-bottom: 12px; }
-  h2 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--white); margin-bottom: 10px; }
-  h3 { font-family: 'DM Sans', sans-serif; font-size: 17px; font-weight: 600; color: var(--white); margin-bottom: 8px; }
-  p { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.75); }
-  .lead { font-size: 16px; line-height: 1.7; color: rgba(255,255,255,0.82); }
+  --slate:     #3D5270;
+  --slate-mid: #6B82A0;
+  --slate-lt:  #B8C8DA;
 
-  /* ── CARDS / BOXES ── */
-  .card {
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 12px; padding: 24px; position: relative; overflow: hidden;
-  }
-  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); }
-  .card-sky::before { background: linear-gradient(90deg, var(--sky), transparent); }
+  --text-h:    #0F2040;
+  --text-b:    #2C3E55;
+  --text-sm:   #5A6E85;
+  --text-xs:   #8A9DB5;
 
-  .callout {
-    border-radius: 10px; padding: 18px 22px;
-    display: flex; gap: 14px; align-items: flex-start;
-    margin: 18px 0;
-  }
-  .callout-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
-  .callout-body { flex: 1; }
-  .callout-body strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-  .callout-body p { font-size: 13px; line-height: 1.6; }
-  .callout-info { background: rgba(74,144,217,0.12); border: 1px solid rgba(74,144,217,0.3); }
-  .callout-info strong, .callout-info p { color: #A8CFEE; }
-  .callout-warn { background: rgba(212,160,23,0.1); border: 1px solid rgba(212,160,23,0.3); }
-  .callout-warn strong { color: #E8C45A; }
-  .callout-warn p { color: rgba(232,196,90,0.85); }
-  .callout-success { background: rgba(30,126,74,0.12); border: 1px solid rgba(30,126,74,0.3); }
-  .callout-success strong { color: #5DC48A; }
-  .callout-success p { color: rgba(93,196,138,0.85); }
-  .callout-key { background: rgba(196,154,42,0.08); border: 1px solid rgba(196,154,42,0.25); }
-  .callout-key strong { color: var(--accent-lt); }
-  .callout-key p { color: rgba(232,196,90,0.8); }
+  --sidebar-w: 272px;
+  --radius:    14px;
+  --radius-sm: 9px;
+}
 
-  /* ── GRID ── */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; } .mt-16 { margin-top: 16px; }
-  .mt-24 { margin-top: 24px; } .mt-32 { margin-top: 32px; } .mb-8 { margin-bottom: 8px; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-b);overflow:hidden}
 
-  /* ── STATUS BADGES ── */
-  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
-  .badge-ok { background: rgba(30,126,74,0.2); color: #5DC48A; border: 1px solid rgba(93,196,138,0.3); }
-  .badge-warn { background: rgba(212,160,23,0.15); color: #E8C45A; border: 1px solid rgba(232,196,90,0.3); }
-  .badge-need { background: rgba(74,144,217,0.15); color: var(--sky-lt); border: 1px solid rgba(123,179,232,0.3); }
-  .badge-none { background: rgba(192,57,43,0.15); color: #E07B72; border: 1px solid rgba(224,123,114,0.3); }
+/* ─── SIDEBAR ─────────────────────────────────────── */
+#sidebar{
+  position:fixed;left:0;top:0;height:100vh;width:var(--sidebar-w);
+  background:var(--navy-dk);
+  border-right:1px solid rgba(255,255,255,0.08);
+  display:flex;flex-direction:column;z-index:200;
+  box-shadow:4px 0 24px rgba(15,36,71,0.25);
+  transition:transform 0.3s ease;
+}
+.sidebar-logo{
+  padding:24px 22px 18px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  background:linear-gradient(135deg,#0F2447,#1B3A6B);
+}
+.sidebar-logo .brand{font-family:'Lora',serif;font-size:14.5px;color:#F0C060;line-height:1.35;letter-spacing:0.01em}
+.sidebar-logo .sub{font-size:10.5px;color:rgba(255,255,255,0.4);margin-top:4px;letter-spacing:0.08em;text-transform:uppercase}
 
-  /* ── IMPACT PILL ── */
-  .impact { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 99px; }
-  .impact-h { background: rgba(192,57,43,0.18); color: #E8746A; border: 1px solid rgba(232,116,106,0.35); }
-  .impact-m { background: rgba(212,160,23,0.15); color: #E8C45A; border: 1px solid rgba(232,196,90,0.3); }
-  .impact-l { background: rgba(30,126,74,0.15); color: #5DC48A; border: 1px solid rgba(93,196,138,0.3); }
+.nav-list{flex:1;overflow-y:auto;padding:12px 0}
+.nav-list::-webkit-scrollbar{width:3px}
+.nav-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:2px}
 
-  /* ── GAP TABLE ── */
-  .gap-row {
-    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; display: flex; gap: 16px; align-items: flex-start;
-    transition: background 0.2s;
-  }
-  .gap-row:hover { background: rgba(255,255,255,0.055); }
-  .gap-row .gap-left { flex-shrink: 0; width: 80px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .gap-row .gap-body { flex: 1; }
-  .gap-row .gap-body strong { font-size: 14px; color: var(--white); font-weight: 600; display: block; margin-bottom: 5px; }
-  .gap-row .gap-body p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.6; }
-  .gap-row .gap-consequence { margin-top: 10px; padding: 10px 14px; background: rgba(0,0,0,0.25); border-radius: 8px; border-left: 3px solid rgba(196,154,42,0.4); }
-  .gap-row .gap-consequence p { font-size: 12px; color: rgba(255,255,255,0.55); font-style: italic; }
+.nav-section-label{
+  font-size:9px;letter-spacing:0.14em;text-transform:uppercase;
+  color:rgba(255,255,255,0.3);padding:12px 22px 5px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 18px 9px 22px;cursor:pointer;
+  transition:all 0.18s ease;
+  border-left:3px solid transparent;
+  font-size:12.5px;color:rgba(255,255,255,0.5);font-weight:400;
+  line-height:1.35;
+}
+.nav-item:hover{color:rgba(255,255,255,0.85);background:rgba(255,255,255,0.05);border-left-color:rgba(240,192,96,0.4)}
+.nav-item.active{color:#FFFFFF;background:rgba(43,133,216,0.18);border-left-color:#F0C060;font-weight:600}
+.nav-icon{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;background:rgba(255,255,255,0.06)}
+.nav-item.active .nav-icon{background:rgba(240,192,96,0.18)}
+.nav-num{font-size:10px;color:rgba(255,255,255,0.2);margin-left:auto;font-variant-numeric:tabular-nums}
 
-  /* ── SCENARIO BOX ── */
-  .scenario {
-    border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
-    overflow: hidden; margin-bottom: 24px;
-  }
-  .scenario-header { padding: 16px 24px; background: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 14px; }
-  .scenario-header .sce-num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--navy); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .scenario-header h3 { margin: 0; font-size: 15px; }
-  .scenario-body { padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .sce-col { padding: 16px; border-radius: 10px; }
-  .sce-col.current { background: rgba(192,57,43,0.08); border: 1px solid rgba(192,57,43,0.2); }
-  .sce-col.ideal { background: rgba(30,126,74,0.08); border: 1px solid rgba(30,126,74,0.2); }
-  .sce-col-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; font-weight: 600; }
-  .sce-col.current .sce-col-label { color: #E07B72; }
-  .sce-col.ideal .sce-col-label { color: #5DC48A; }
-  .sce-col p { font-size: 13px; line-height: 1.65; color: rgba(255,255,255,0.7); }
+.sidebar-footer{padding:14px 18px 18px;border-top:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;gap:8px}
+.export-btn{
+  width:100%;padding:9px 14px;border-radius:8px;
+  background:linear-gradient(135deg,rgba(217,144,26,0.25),rgba(217,144,26,0.1));
+  border:1px solid rgba(217,144,26,0.45);color:#F0C060;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:7px;transition:all 0.2s;letter-spacing:0.03em;
+}
+.export-btn:hover{background:linear-gradient(135deg,rgba(217,144,26,0.38),rgba(217,144,26,0.18));border-color:#D9901A}
+.export-btn:active{transform:scale(0.97)}
+.export-doc-btn{
+  width:100%;padding:9px 14px;border-radius:8px;
+  background:linear-gradient(135deg,rgba(43,133,216,0.25),rgba(43,133,216,0.08));
+  border:1px solid rgba(43,133,216,0.4);color:#7BB8F0;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:7px;transition:all 0.2s;letter-spacing:0.03em;
+}
+.export-doc-btn:hover{background:linear-gradient(135deg,rgba(43,133,216,0.38),rgba(43,133,216,0.18));border-color:#2B85D8}
+.export-doc-btn:active{transform:scale(0.97)}
+.sidebar-tip{font-size:10px;color:rgba(255,255,255,0.2);text-align:center}
 
-  /* ── ASPECT MAP ── */
-  .aspect-map { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .aspect-card {
-    border-radius: 14px; padding: 22px; position: relative; overflow: hidden;
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-  }
-  .aspect-card .asp-icon { font-size: 28px; margin-bottom: 12px; }
-  .aspect-card .asp-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; margin-bottom: 6px; }
-  .aspect-card .asp-status { margin-bottom: 12px; }
-  .aspect-card .asp-desc { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.6; }
-  .aspect-card.prod { border-color: rgba(93,196,138,0.3); }
-  .aspect-card.prod .asp-title { color: #5DC48A; }
-  .aspect-card.sys { border-color: rgba(74,144,217,0.3); }
-  .aspect-card.sys .asp-title { color: var(--sky-lt); }
-  .aspect-card.hr { border-color: rgba(232,196,90,0.3); }
-  .aspect-card.hr .asp-title { color: var(--accent-lt); }
-  .aspect-card.infra { border-color: rgba(224,123,114,0.3); }
-  .aspect-card.infra .asp-title { color: #E07B72; }
-  .aspect-card.dt { border-color: rgba(192,57,43,0.4); grid-column: 1/-1; }
-  .aspect-card.dt .asp-title { color: #E8746A; }
+/* ─── HAMBURGER (mobile) ─────────────────────────── */
+#menu-btn{
+  display:none;position:fixed;top:14px;left:14px;z-index:300;
+  width:40px;height:40px;border-radius:10px;border:none;
+  background:var(--navy-dk);color:#F0C060;font-size:18px;
+  cursor:pointer;align-items:center;justify-content:center;
+  box-shadow:0 2px 12px rgba(15,36,71,0.35);
+}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:150}
 
-  /* ── ECOSYSTEM TABLE ── */
-  .eco-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
-  .eco-table thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-mid); padding: 6px 14px; font-weight: 500; text-align: left; }
-  .eco-table tbody tr { background: rgba(255,255,255,0.03); }
-  .eco-table tbody td { padding: 14px 14px; font-size: 13px; color: rgba(255,255,255,0.75); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); }
-  .eco-table tbody td:first-child { border-left: 1px solid rgba(255,255,255,0.05); border-radius: 8px 0 0 8px; padding-left: 18px; }
-  .eco-table tbody td:last-child { border-right: 1px solid rgba(255,255,255,0.05); border-radius: 0 8px 8px 0; }
-  .eco-table tbody td .doc-code { font-family: monospace; font-size: 12px; color: var(--accent-lt); background: rgba(196,154,42,0.1); padding: 2px 7px; border-radius: 4px; }
+/* ─── MAIN CONTENT ────────────────────────────────── */
+#main{margin-left:var(--sidebar-w);height:100vh;overflow:hidden;position:relative}
+.slide{
+  position:absolute;inset:0;overflow-y:auto;
+  padding:40px 52px 72px;
+  opacity:0;pointer-events:none;transform:translateY(14px);
+  transition:opacity 0.32s ease,transform 0.32s ease;
+  background:var(--bg);
+}
+.slide.active{opacity:1;pointer-events:all;transform:translateY(0)}
+.slide::-webkit-scrollbar{width:5px}
+.slide::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
 
-  /* ── DONUT VISUAL ── */
-  .content-breakdown { display: flex; gap: 32px; align-items: center; margin: 24px 0; }
-  .donut-wrap { position: relative; width: 160px; height: 160px; flex-shrink: 0; }
-  .donut-svg { transform: rotate(-90deg); }
-  .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
-  .donut-center .val { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: var(--white); }
-  .donut-center .lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-mid); }
-  .donut-legend { flex: 1; }
-  .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .legend-text { font-size: 13px; color: rgba(255,255,255,0.75); }
-  .legend-pct { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--white); }
+/* ─── BOTTOM NAV ──────────────────────────────────── */
+#nav-bar{
+  position:fixed;bottom:0;left:var(--sidebar-w);right:0;
+  height:52px;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 36px;z-index:100;
+  box-shadow:0 -2px 16px rgba(15,36,71,0.06);
+}
+.nav-btn{
+  display:flex;align-items:center;gap:7px;padding:7px 18px;
+  border-radius:7px;border:1px solid var(--border);
+  background:var(--surface);color:var(--navy-lt);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:12.5px;cursor:pointer;transition:all 0.18s;
+  font-weight:600;letter-spacing:0.02em;
+}
+.nav-btn:hover{background:var(--sky-lt);border-color:var(--sky);color:var(--sky)}
+.nav-btn:disabled{opacity:0.3;cursor:not-allowed}
+.slide-counter{font-size:12px;color:var(--slate-mid);letter-spacing:0.06em;font-weight:500}
+.slide-counter span{color:var(--navy-lt);font-weight:700}
 
-  /* ── PRINCIPLE LIST ── */
-  .principle-item {
-    display: flex; gap: 16px; padding: 16px 20px; margin-bottom: 10px;
-    background: rgba(255,255,255,0.03); border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.06);
-    align-items: flex-start; transition: border-color 0.2s;
-  }
-  .principle-item:hover { border-color: rgba(196,154,42,0.25); }
-  .principle-num { width: 32px; height: 32px; border-radius: 8px; background: rgba(196,154,42,0.15); border: 1px solid rgba(196,154,42,0.3); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--accent-lt); flex-shrink: 0; }
-  .principle-body strong { font-size: 14px; color: var(--white); display: block; margin-bottom: 4px; }
-  .principle-body p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+/* ─── TYPOGRAPHY ──────────────────────────────────── */
+.section-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10.5px;letter-spacing:0.13em;text-transform:uppercase;
+  color:var(--gold);font-weight:700;margin-bottom:14px;
+}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--gold);display:block;border-radius:1px}
+h1{font-family:'Lora',serif;font-size:36px;font-weight:700;line-height:1.18;color:var(--text-h);margin-bottom:12px}
+h2{font-family:'Lora',serif;font-size:26px;font-weight:700;line-height:1.22;color:var(--text-h);margin-bottom:10px}
+h3{font-size:16px;font-weight:700;color:var(--text-h);margin-bottom:7px}
+p{font-size:13.5px;line-height:1.72;color:var(--text-b)}
+.lead{font-size:15px;line-height:1.7;color:var(--slate)}
 
-  /* ── COVER SLIDE ── */
-  #s-cover { background: linear-gradient(135deg, #08172E 0%, #0F2244 60%, #071525 100%); }
-  .cover-inner { min-height: calc(100vh - 100px); display: flex; flex-direction: column; justify-content: center; padding-bottom: 52px; }
-  .cover-meta { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 32px; }
-  .meta-pill { display: flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 99px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: rgba(255,255,255,0.7); }
-  .meta-pill strong { color: var(--white); font-weight: 600; }
-  .cover-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; margin-top: 40px; }
-  .cov-stat { padding: 18px 20px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); text-align: center; }
-  .cov-stat .stat-num { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--accent-lt); }
-  .cov-stat .stat-label { font-size: 11px; color: var(--gray-mid); margin-top: 4px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.06em; }
-  .cover-desc { margin-top: 28px; padding: 22px 28px; border-radius: 12px; background: rgba(74,144,217,0.08); border: 1px solid rgba(74,144,217,0.2); }
-  .cover-desc p { font-size: 15px; line-height: 1.75; color: rgba(255,255,255,0.8); }
-  .gold-line { width: 60px; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-lt)); border-radius: 2px; margin-bottom: 20px; }
+/* ─── SURFACE CARD ────────────────────────────────── */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;
+  box-shadow:0 1px 4px rgba(15,36,71,0.05);
+}
+.card-top-sky{border-top:3px solid var(--sky)}
+.card-top-gold{border-top:3px solid var(--gold)}
+.card-top-green{border-top:3px solid var(--green)}
+.card-top-red{border-top:3px solid var(--red)}
+.card-top-navy{border-top:3px solid var(--navy)}
 
-  /* ── TWO COL COMPARE ── */
-  .compare-box { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); }
-  .compare-col { padding: 22px; }
-  .compare-col.left { background: rgba(192,57,43,0.07); border-right: 1px solid rgba(255,255,255,0.08); }
-  .compare-col.right { background: rgba(30,126,74,0.07); }
-  .compare-col .col-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 14px; }
-  .compare-col.left .col-label { color: #E07B72; }
-  .compare-col.right .col-label { color: #5DC48A; }
-  .compare-item { display: flex; gap: 10px; margin-bottom: 12px; font-size: 13px; color: rgba(255,255,255,0.72); line-height: 1.6; align-items: flex-start; }
-  .compare-item::before { content: '›'; font-size: 16px; flex-shrink: 0; margin-top: -1px; }
-  .compare-col.left .compare-item::before { color: #E07B72; }
-  .compare-col.right .compare-item::before { color: #5DC48A; }
+/* ─── CALLOUT BOXES ───────────────────────────────── */
+.callout{
+  border-radius:var(--radius-sm);padding:16px 20px;
+  display:flex;gap:13px;align-items:flex-start;margin:16px 0;
+}
+.callout-icon{font-size:19px;flex-shrink:0;margin-top:1px}
+.callout-body{flex:1}
+.callout-body strong{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.callout-body p{font-size:13px;line-height:1.65}
+.callout-info{background:var(--sky-lt);border:1px solid var(--sky-mid)}
+.callout-info strong,.callout-info p{color:var(--navy-lt)}
+.callout-warn{background:var(--amber-lt);border:1px solid #F0C060}
+.callout-warn strong{color:var(--amber)}
+.callout-warn p{color:#7A4800}
+.callout-success{background:var(--green-lt);border:1px solid var(--green-mid)}
+.callout-success strong{color:var(--green)}
+.callout-success p{color:#0A4A28}
+.callout-key{background:var(--gold-lt);border:1px solid var(--gold-mid)}
+.callout-key strong{color:var(--gold)}
+.callout-key p{color:#7A5A00}
 
-  /* ── INTEGRATION GAP ── */
-  .int-bridge { display: flex; align-items: stretch; gap: 0; margin: 24px 0; }
-  .int-box { flex: 1; padding: 20px; border-radius: 12px; }
-  .int-box.sop { background: rgba(74,144,217,0.1); border: 1px solid rgba(74,144,217,0.25); }
-  .int-box.gap { flex: 0 0 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(192,57,43,0.1); border-top: 1px solid rgba(192,57,43,0.3); border-bottom: 1px solid rgba(192,57,43,0.3); gap: 6px; }
-  .int-box.juk { background: rgba(30,126,74,0.1); border: 1px solid rgba(30,126,74,0.25); }
-  .int-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; margin-bottom: 10px; }
-  .int-box.sop h4 { color: var(--sky-lt); }
-  .int-box.juk h4 { color: #5DC48A; }
-  .int-box.gap h4 { color: #E07B72; font-size: 11px; text-align: center; }
-  .int-box ul { list-style: none; }
-  .int-box ul li { font-size: 12px; color: rgba(255,255,255,0.65); padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06); line-height: 1.5; }
-  .int-box ul li:last-child { border: none; }
-  .gap-arrow { font-size: 22px; color: #E07B72; }
+/* ─── GRID HELPERS ────────────────────────────────── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}
+.mt-24{margin-top:24px}.mt-32{margin-top:32px}.mb-8{margin-bottom:8px}
 
-  /* ── ROADMAP ── */
-  .roadmap-item { display: flex; gap: 20px; margin-bottom: 20px; align-items: flex-start; }
-  .rm-num { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-lt)); color: var(--navy); font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .rm-body { flex: 1; padding-top: 8px; }
-  .rm-body h4 { font-size: 15px; font-weight: 600; color: var(--white); margin-bottom: 5px; }
-  .rm-body p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.6; }
-  .rm-connector { width: 2px; height: 16px; background: rgba(196,154,42,0.25); margin-left: 19px; }
+/* ─── BADGES ──────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:0.04em}
+.badge-ok{background:var(--green-lt);color:var(--green);border:1.5px solid var(--green-mid)}
+.badge-warn{background:var(--amber-lt);color:var(--amber);border:1.5px solid var(--amber-mid)}
+.badge-need{background:var(--sky-lt);color:var(--sky);border:1.5px solid var(--sky-mid)}
+.badge-none{background:var(--red-lt);color:var(--red);border:1.5px solid var(--red-mid)}
 
-  /* ── DECISION TREE VISUAL ── */
-  .dt-flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
-  .dt-node { padding: 12px 24px; border-radius: 10px; font-size: 13px; font-weight: 600; text-align: center; min-width: 200px; }
-  .dt-node.start { background: rgba(196,154,42,0.2); border: 2px solid var(--accent); color: var(--accent-lt); }
-  .dt-node.decision { background: rgba(74,144,217,0.15); border: 2px solid rgba(74,144,217,0.5); color: var(--sky-lt); border-radius: 0; transform: rotate(2deg); }
-  .dt-row { display: flex; gap: 32px; align-items: flex-start; margin: 16px 0; }
-  .dt-branch { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .dt-branch-label { font-size: 11px; color: var(--gray-mid); letter-spacing: 0.06em; }
-  .dt-end { padding: 10px 20px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; min-width: 140px; }
-  .dt-end.a { background: rgba(30,126,74,0.15); border: 1px solid rgba(93,196,138,0.3); color: #5DC48A; }
-  .dt-end.b { background: rgba(74,144,217,0.12); border: 1px solid rgba(74,144,217,0.3); color: var(--sky-lt); }
-  .dt-end.c { background: rgba(212,160,23,0.1); border: 1px solid rgba(212,160,23,0.3); color: var(--accent-lt); }
-  .dt-end.d { background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.3); color: #E07B72; }
-  .dt-end.e { background: rgba(120,80,200,0.1); border: 1px solid rgba(150,100,220,0.3); color: #B89AE8; }
-  .dt-arrow { width: 2px; height: 20px; background: rgba(255,255,255,0.15); }
-  .dt-line { width: 100%; height: 2px; background: rgba(255,255,255,0.1); margin: 4px 0; }
+/* ─── IMPACT PILLS ────────────────────────────────── */
+.impact{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 11px;border-radius:99px}
+.impact-h{background:var(--red-lt);color:var(--red);border:1.5px solid var(--red-mid)}
+.impact-m{background:var(--amber-lt);color:var(--amber);border:1.5px solid var(--amber-mid)}
+.impact-l{background:var(--green-lt);color:var(--green);border:1.5px solid var(--green-mid)}
 
-  /* ── DIVIDER ── */
-  .divider { height: 1px; background: rgba(255,255,255,0.07); margin: 24px 0; }
-  .pb-52 { padding-bottom: 52px; }
+/* ─── GAP ROW ─────────────────────────────────────── */
+.gap-row{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:16px 18px;margin-bottom:10px;
+  display:flex;gap:14px;align-items:flex-start;
+  transition:box-shadow 0.2s,border-color 0.2s;
+}
+.gap-row:hover{box-shadow:0 3px 12px rgba(15,36,71,0.08);border-color:var(--sky-mid)}
+.gap-row .gap-left{flex-shrink:0;width:74px;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:2px}
+.gap-row .gap-body{flex:1}
+.gap-row .gap-body strong{font-size:13.5px;color:var(--text-h);font-weight:700;display:block;margin-bottom:5px}
+.gap-row .gap-body p{font-size:13px;color:var(--text-b);line-height:1.65}
+.gap-consequence{margin-top:10px;padding:9px 13px;background:var(--surface2);border-radius:7px;border-left:3px solid var(--gold)}
+.gap-consequence p{font-size:12px;color:var(--slate-mid);font-style:italic}
 
-  /* ── EXPORT BUTTON ── */
-  .export-btn {
-    width: 100%; padding: 10px 16px; border-radius: 8px;
-    background: linear-gradient(135deg, rgba(196,154,42,0.2), rgba(196,154,42,0.08));
-    border: 1px solid rgba(196,154,42,0.4); color: var(--accent-lt);
-    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    gap: 8px; transition: all 0.2s; letter-spacing: 0.03em;
-  }
-  .export-btn:hover { background: linear-gradient(135deg, rgba(196,154,42,0.3), rgba(196,154,42,0.15)); border-color: var(--accent); }
-  .export-btn:active { transform: scale(0.98); }
+/* ─── SCENARIO ────────────────────────────────────── */
+.scenario{border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:18px;background:var(--surface)}
+.scenario-header{padding:14px 22px;background:var(--surface2);display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.sce-num{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.scenario-header h3{margin:0;font-size:14px;color:var(--text-h)}
+.scenario-body{padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sce-col{padding:14px;border-radius:9px}
+.sce-col.current{background:var(--red-lt);border:1px solid #F0B5AE}
+.sce-col.ideal{background:var(--green-lt);border:1px solid var(--green-mid)}
+.sce-col-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;font-weight:700}
+.sce-col.current .sce-col-label{color:var(--red)}
+.sce-col.ideal .sce-col-label{color:var(--green)}
+.sce-col p{font-size:12.5px;line-height:1.65;color:var(--text-b)}
 
-  /* ── PRINT / PDF STYLES ── */
-  @media print {
-    @page {
-      size: A4 landscape;
-      margin: 12mm 14mm;
-    }
-    html, body {
-      overflow: visible !important;
-      background: #0B1F3A !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-      color-adjust: exact !important;
-    }
-    #sidebar, #nav-bar, .export-btn { display: none !important; }
-    #main {
-      margin-left: 0 !important;
-      height: auto !important;
-      overflow: visible !important;
-    }
-    .slide {
-      position: relative !important;
-      opacity: 1 !important;
-      pointer-events: all !important;
-      transform: none !important;
-      display: block !important;
-      page-break-after: always !important;
-      break-after: page !important;
-      min-height: 155mm !important;
-      height: auto !important;
-      overflow: visible !important;
-      padding: 20px 28px !important;
-    }
-    .slide:last-child { page-break-after: avoid !important; break-after: avoid !important; }
-    .pb-52 { padding-bottom: 0 !important; }
-    /* print page header */
-    .slide::before {
-      content: 'SOP Kredit Pensiun (Kupen) — Analisa Gap & Penyempurnaan  |  TERBATAS';
-      display: block;
-      font-size: 8px;
-      color: rgba(255,255,255,0.3);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      border-bottom: 1px solid rgba(196,154,42,0.2);
-      padding-bottom: 6px;
-      margin-bottom: 14px;
-    }
-    /* ensure backgrounds print */
-    .card, .callout, .gap-row, .scenario, .aspect-card,
-    .compare-col, .int-box, .cov-stat, .cover-desc,
-    .eco-table tbody tr, .principle-item, .roadmap-item { 
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    /* avoid breaking inside cards */
-    .card, .callout, .gap-row, .scenario, .principle-item { 
-      break-inside: avoid; page-break-inside: avoid;
-    }
-    /* keep grids intact */
-    .grid-2, .grid-3, .grid-4, .aspect-map, .cover-grid, .compare-box { 
-      break-inside: avoid;
-    }
-    h1 { font-size: 28px !important; }
-    h2 { font-size: 22px !important; }
-  }
+/* ─── ASPECT MAP ──────────────────────────────────── */
+.aspect-map{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.aspect-card{border-radius:var(--radius);padding:20px;background:var(--surface);border:1px solid var(--border)}
+.aspect-card .asp-icon{font-size:26px;margin-bottom:10px}
+.aspect-card .asp-title{font-family:'Lora',serif;font-size:17px;font-weight:700;margin-bottom:5px}
+.aspect-card .asp-status{margin-bottom:10px}
+.aspect-card .asp-desc{font-size:12.5px;color:var(--text-sm);line-height:1.6}
+.aspect-card.prod{border-top:3px solid var(--green)}.aspect-card.prod .asp-title{color:var(--green)}
+.aspect-card.sys{border-top:3px solid var(--sky)}.aspect-card.sys .asp-title{color:var(--sky)}
+.aspect-card.hr{border-top:3px solid var(--amber)}.aspect-card.hr .asp-title{color:var(--amber)}
+.aspect-card.infra{border-top:3px solid var(--red)}.aspect-card.infra .asp-title{color:var(--red)}
+.aspect-card.dt{border-top:3px solid var(--navy);grid-column:1/-1}.aspect-card.dt .asp-title{color:var(--navy-lt)}
+
+/* ─── ECO TABLE ───────────────────────────────────── */
+.eco-table{width:100%;border-collapse:separate;border-spacing:0 7px}
+.eco-table thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-xs);padding:5px 13px;font-weight:600;text-align:left}
+.eco-table tbody tr{background:var(--surface)}
+.eco-table tbody td{padding:12px 13px;font-size:12.5px;color:var(--text-b);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.eco-table tbody td:first-child{border-left:1px solid var(--border);border-radius:9px 0 0 9px;padding-left:16px}
+.eco-table tbody td:last-child{border-right:1px solid var(--border);border-radius:0 9px 9px 0}
+.doc-code{font-family:monospace;font-size:11.5px;color:var(--navy-lt);background:var(--sky-lt);padding:2px 7px;border-radius:5px;font-weight:700}
+
+/* ─── DONUT ───────────────────────────────────────── */
+.content-breakdown{display:flex;gap:28px;align-items:center;margin:20px 0}
+.donut-wrap{position:relative;width:150px;height:150px;flex-shrink:0}
+.donut-svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.donut-center .val{font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--text-h)}
+.donut-center .lbl{font-size:9px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-xs)}
+.donut-legend{flex:1}
+.legend-item{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-text{font-size:12.5px;color:var(--text-b)}
+.legend-pct{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--text-h)}
+
+/* ─── PRINCIPLE ───────────────────────────────────── */
+.principle-item{
+  display:flex;gap:14px;padding:14px 18px;margin-bottom:9px;
+  background:var(--surface);border-radius:var(--radius-sm);
+  border:1px solid var(--border);align-items:flex-start;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.principle-item:hover{border-color:var(--gold-mid);box-shadow:0 2px 10px rgba(217,144,26,0.1)}
+.principle-num{width:30px;height:30px;border-radius:8px;background:var(--gold-lt);border:1.5px solid var(--gold-mid);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--gold);flex-shrink:0}
+.principle-body strong{font-size:13.5px;color:var(--text-h);display:block;margin-bottom:3px}
+.principle-body p{font-size:12.5px;color:var(--text-sm);line-height:1.6}
+
+/* ─── COVER SLIDE ─────────────────────────────────── */
+#s-cover{background:linear-gradient(145deg,#EBF1FA 0%,#F7F9FF 60%,#FDFAEF 100%)}
+.cover-inner{min-height:calc(100vh - 110px);display:flex;flex-direction:column;justify-content:center;padding-bottom:52px}
+.cover-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.meta-pill{display:flex;align-items:center;gap:7px;padding:7px 16px;border-radius:99px;background:var(--surface);border:1px solid var(--border);font-size:12px;color:var(--text-b);font-weight:500}
+.meta-pill strong{color:var(--navy);font-weight:700}
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.cov-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:0 2px 8px rgba(15,36,71,0.06)}
+.cov-stat .stat-num{font-family:'Lora',serif;font-size:38px;font-weight:700;color:var(--navy);line-height:1}
+.cov-stat .stat-label{font-size:11.5px;color:var(--text-sm);margin-top:6px;line-height:1.4}
+.cover-desc{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:var(--radius-sm);padding:18px 22px;margin-top:20px}
+
+/* ─── INTEGRATION BRIDGE ──────────────────────────── */
+.int-bridge{display:flex;align-items:stretch;gap:0;margin:20px 0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.int-box{flex:1;padding:18px}
+.int-box.sop{background:var(--sky-lt);border-right:1px solid var(--border)}
+.int-box.gap-col{flex:0 0 130px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--red-lt);border-right:1px solid #F0B5AE;gap:5px;padding:14px}
+.int-box.juk{background:var(--green-lt)}
+.int-box h4{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;font-weight:800;margin-bottom:9px}
+.int-box.sop h4{color:var(--sky)}
+.int-box.juk h4{color:var(--green)}
+.int-box.gap-col h4{color:var(--red);font-size:10.5px;text-align:center}
+.int-box ul{list-style:none}
+.int-box ul li{font-size:12px;color:var(--text-b);padding:4px 0;border-bottom:1px solid rgba(0,0,0,0.06);line-height:1.5}
+.int-box ul li:last-child{border:none}
+.gap-arrow{font-size:20px;color:var(--red)}
+
+/* ─── ROADMAP ─────────────────────────────────────── */
+.roadmap-item{display:flex;gap:18px;margin-bottom:18px;align-items:flex-start}
+.rm-num{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy-lt));color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rm-body{flex:1;padding-top:7px}
+.rm-body h4{font-size:14.5px;font-weight:700;color:var(--text-h);margin-bottom:4px}
+.rm-body p{font-size:12.5px;color:var(--text-sm);line-height:1.65}
+.rm-connector{width:2px;height:14px;background:var(--border);margin-left:18px}
+
+/* ─── DIVIDER ─────────────────────────────────────── */
+.divider{height:1px;background:var(--border);margin:22px 0}
+
+/* ─── COMPARE ─────────────────────────────────────── */
+.compare-box{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin:14px 0}
+.compare-col{padding:16px 18px}
+.compare-col.left{background:var(--surface2);border-right:1px solid var(--border)}
+.compare-col.right{background:var(--surface)}
+.compare-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;margin-bottom:8px}
+.compare-col.left .compare-label{color:var(--slate-mid)}
+.compare-col.right .compare-label{color:var(--navy-lt)}
+.compare-col p,.compare-col li{font-size:12.5px;color:var(--text-b);line-height:1.65}
+.compare-col ul{list-style:none;padding:0}
+.compare-col ul li::before{content:"→ ";color:var(--navy-lt);font-weight:700}
+
+/* ─── GAP EKOSISTEM ────────────────────────────────── */
+.eco-gap-item{
+  background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--red);
+  border-radius:var(--radius-sm);padding:13px 16px;margin-bottom:9px;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.eco-gap-num{width:24px;height:24px;background:var(--red-lt);color:var(--red);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.eco-gap-body strong{font-size:13px;color:var(--text-h);display:block;margin-bottom:3px;font-weight:700}
+.eco-gap-body p{font-size:12.5px;color:var(--text-b);line-height:1.6}
+.eco-gap-body .eco-ref{font-size:11px;color:var(--text-xs);margin-top:4px}
+.eco-gap-body .eco-ref code{font-size:10.5px;background:var(--sky-lt);color:var(--sky);padding:1px 5px;border-radius:4px}
+.eco-gap-item.sys{border-left-color:var(--sky)}
+.eco-gap-item.sys .eco-gap-num{background:var(--sky-lt);color:var(--sky)}
+.eco-gap-item.infra{border-left-color:var(--amber)}
+.eco-gap-item.infra .eco-gap-num{background:var(--amber-lt);color:var(--amber)}
+
+/* ─── RESPONSIVE ──────────────────────────────────── */
+@media (max-width:900px){
+  :root{--sidebar-w:0px}
+  #sidebar{transform:translateX(-272px);width:272px}
+  #sidebar.open{transform:translateX(0)}
+  #menu-btn{display:flex}
+  #overlay.show{display:block}
+  #main{margin-left:0}
+  #nav-bar{left:0}
+  .slide{padding:52px 22px 72px}
+  .grid-2{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .grid-4{grid-template-columns:1fr 1fr}
+  .cover-grid{grid-template-columns:1fr 1fr}
+  .scenario-body{grid-template-columns:1fr}
+  .int-bridge{flex-direction:column}
+  .int-box.gap-col{flex:unset;padding:12px 16px}
+  .aspect-map{grid-template-columns:1fr}
+  .aspect-card.dt{grid-column:unset}
+  h1{font-size:28px}
+  h2{font-size:22px}
+  .content-breakdown{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:560px){
+  .grid-3{grid-template-columns:1fr}
+  .cover-grid{grid-template-columns:1fr 1fr}
+  .compare-box{grid-template-columns:1fr}
+  .compare-col.left{border-right:none;border-bottom:1px solid var(--border)}
+  .eco-table{display:block;overflow-x:auto}
+}
+
+/* ─── PRINT ───────────────────────────────────────── */
+@media print{
+  @page{size:A4 landscape;margin:10mm 13mm}
+  html,body{overflow:visible!important;background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+  #sidebar,#nav-bar,#menu-btn,#overlay,.export-btn,.export-doc-btn{display:none!important}
+  #main{margin-left:0!important;height:auto!important;overflow:visible!important}
+  .slide{position:relative!important;opacity:1!important;pointer-events:all!important;transform:none!important;display:block!important;page-break-after:always!important;break-after:page!important;min-height:150mm!important;height:auto!important;overflow:visible!important;padding:16px 24px!important;background:#fff!important}
+  .slide:last-child{page-break-after:avoid!important;break-after:avoid!important}
+  .slide::before{content:'SOP Kredit Pensiun (Kupen) — Analisa Gap & Penyempurnaan  |  TERBATAS';display:block;font-size:8px;color:rgba(0,0,0,0.3);letter-spacing:0.08em;text-transform:uppercase;border-bottom:1px solid #ddd;padding-bottom:5px;margin-bottom:12px}
+  .card,.callout,.gap-row,.scenario,.aspect-card,.sce-col,.int-box,.cov-stat,.cover-desc,.eco-table tbody tr,.principle-item,.roadmap-item{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .card,.callout,.gap-row,.scenario,.principle-item{break-inside:avoid;page-break-inside:avoid}
+  .grid-2,.grid-3,.grid-4,.aspect-map,.cover-grid,.compare-box{break-inside:avoid}
+  h1{font-size:24px!important}
+  h2{font-size:19px!important}
+}
 </style>
 </head>
 <body>
+
+<!-- Mobile overlay -->
+<div id="overlay" onclick="closeSidebar()"></div>
+
+<!-- Mobile hamburger -->
+<button id="menu-btn" onclick="toggleSidebar()">☰</button>
 
 <!-- SIDEBAR -->
 <nav id="sidebar">
@@ -400,834 +432,425 @@
   </div>
   <div class="nav-list">
     <div class="nav-section-label">Pembuka</div>
-    <div class="nav-item active" onclick="goTo(0)">
-      <div class="nav-icon">🏠</div> Kondisi &amp; Arah Pembahasan <span class="nav-num">01</span>
-    </div>
+    <div class="nav-item active" onclick="goTo(0)"><div class="nav-icon">🏠</div> Kondisi &amp; Arah Pembahasan <span class="nav-num">01</span></div>
     <div class="nav-section-label">Analisis</div>
-    <div class="nav-item" onclick="goTo(1)">
-      <div class="nav-icon">📋</div> Konteks &amp; Latar Belakang <span class="nav-num">02</span>
-    </div>
-    <div class="nav-item" onclick="goTo(2)">
-      <div class="nav-icon">🗺</div> Peta Kelengkapan SOP <span class="nav-num">03</span>
-    </div>
-    <div class="nav-item" onclick="goTo(3)">
-      <div class="nav-icon">🔍</div> Gap: Aspek Sistem <span class="nav-num">04</span>
-    </div>
-    <div class="nav-item" onclick="goTo(4)">
-      <div class="nav-icon">👥</div> Gap: Aspek SDM <span class="nav-num">05</span>
-    </div>
-    <div class="nav-item" onclick="goTo(5)">
-      <div class="nav-icon">🗂</div> Gap: Infrastruktur &amp; Decision Tree <span class="nav-num">06</span>
-    </div>
+    <div class="nav-item" onclick="goTo(1)"><div class="nav-icon">📋</div> Konteks &amp; Latar Belakang <span class="nav-num">02</span></div>
+    <div class="nav-item" onclick="goTo(2)"><div class="nav-icon">🗺</div> Peta Kelengkapan SOP <span class="nav-num">03</span></div>
+    <div class="nav-item" onclick="goTo(3)"><div class="nav-icon">🔍</div> Gap: Aspek Sistem <span class="nav-num">04</span></div>
+    <div class="nav-item" onclick="goTo(4)"><div class="nav-icon">👥</div> Gap: Aspek SDM <span class="nav-num">05</span></div>
+    <div class="nav-item" onclick="goTo(5)"><div class="nav-icon">🗂</div> Gap: Infrastruktur &amp; Decision Tree <span class="nav-num">06</span></div>
     <div class="nav-section-label">Bukti Lapangan</div>
-    <div class="nav-item" onclick="goTo(6)">
-      <div class="nav-icon">⚡</div> Ilustrasi Skenario <span class="nav-num">07</span>
-    </div>
+    <div class="nav-item" onclick="goTo(6)"><div class="nav-icon">⚡</div> Ilustrasi Skenario <span class="nav-num">07</span></div>
     <div class="nav-section-label">Ekosistem Dokumen</div>
-    <div class="nav-item" onclick="goTo(7)">
-      <div class="nav-icon">🔗</div> Inventarisasi Referensi <span class="nav-num">08</span>
-    </div>
-    <div class="nav-item" onclick="goTo(8)">
-      <div class="nav-icon">🔬</div> Telaah JUK-FLG-TSP <span class="nav-num">09</span>
-    </div>
-    <div class="nav-item" onclick="goTo(9)">
-      <div class="nav-icon">⚠️</div> Gap Ekosistem Dokumen <span class="nav-num">10</span>
-    </div>
+    <div class="nav-item" onclick="goTo(7)"><div class="nav-icon">🔗</div> Inventarisasi Referensi <span class="nav-num">08</span></div>
+    <div class="nav-item" onclick="goTo(8)"><div class="nav-icon">🔬</div> Telaah JUK-FLG-TSP <span class="nav-num">09</span></div>
+    <div class="nav-item" onclick="goTo(9)"><div class="nav-icon">⚠️</div> Gap Ekosistem Dokumen <span class="nav-num">10</span></div>
     <div class="nav-section-label">Ke Depan</div>
-    <div class="nav-item" onclick="goTo(10)">
-      <div class="nav-icon">🧭</div> Kerangka Penyempurnaan <span class="nav-num">11</span>
-    </div>
-    <div class="nav-item" onclick="goTo(11)">
-      <div class="nav-icon">✅</div> Kesimpulan &amp; Langkah Selanjutnya <span class="nav-num">12</span>
-    </div>
+    <div class="nav-item" onclick="goTo(10)"><div class="nav-icon">🧭</div> Kerangka Penyempurnaan <span class="nav-num">11</span></div>
+    <div class="nav-item" onclick="goTo(11)"><div class="nav-icon">✅</div> Kesimpulan &amp; Langkah Selanjutnya <span class="nav-num">12</span></div>
   </div>
   <div class="sidebar-footer">
-    <button class="export-btn" onclick="exportPDF()">
-      <span>⬇</span> Export PDF
-    </button>
-    <div style="margin-top:10px;font-size:10px;color:rgba(255,255,255,0.25)">Dokumen Terbatas · Internal</div>
+    <button class="export-doc-btn" onclick="exportDOCX()">📄 Export ke DOCX</button>
+    <button class="export-btn" onclick="exportPDF()">🖨 Export PDF</button>
+    <div class="sidebar-tip">Dokumen Terbatas · Internal</div>
   </div>
 </nav>
 
 <!-- MAIN -->
 <main id="main">
 
-  <!-- ===== SLIDE 0: COVER / TRIGGER ===== -->
-  <section class="slide active" id="s-cover">
-    <div class="cover-inner pb-52">
-      <div class="gold-line"></div>
-      <div class="section-tag">Inisiatif Penyempurnaan</div>
-      <h1>Menuju SOP Kredit Pensiun<br>yang Lebih Kuat &amp; Operasional</h1>
-      <p class="lead" style="max-width:680px; margin-top:14px;">SOP Kupen telah menjadi fondasi pelayanan kredit pensiun selama ini. Dokumen ini hadir bukan untuk mempertanyakan yang sudah ada, melainkan untuk memperkuatnya — agar lebih lengkap, lebih jelas, dan lebih mudah dijalankan di lapangan oleh siapapun.</p>
-
-      <div class="cover-meta mt-24">
-        <div class="meta-pill">📌 <strong>Kredit Pensiun (Kupen)</strong></div>
-        <div class="meta-pill">🔒 <strong>Terbatas</strong> &nbsp;— Keperluan Internal</div>
-        <div class="meta-pill">🎯 Fokus: Produk · Sistem · SDM · Infrastruktur</div>
+<!-- ===== SLIDE 0: COVER ===== -->
+<section class="slide active" id="s-cover">
+  <div class="cover-inner">
+    <div class="section-tag">Inisiatif Penyempurnaan</div>
+    <h1>Menuju SOP Kredit Pensiun<br>yang Lebih Kuat &amp; Operasional</h1>
+    <p class="lead" style="max-width:680px;margin-top:12px">SOP Kupen telah menjadi fondasi pelayanan kredit pensiun selama ini. Dokumen ini hadir bukan untuk mempertanyakan yang sudah ada, melainkan untuk <strong>memperkuatnya</strong> — agar lebih lengkap, lebih jelas, dan lebih mudah dijalankan di lapangan oleh siapapun.</p>
+    <div class="cover-meta">
+      <div class="meta-pill">📌 <strong>Kredit Pensiun (Kupen)</strong></div>
+      <div class="meta-pill">🔒 <strong>Terbatas</strong> — Keperluan Internal</div>
+      <div class="meta-pill">🎯 Fokus: Produk · Sistem · SDM · Infrastruktur</div>
+    </div>
+    <div class="cover-grid">
+      <div class="cov-stat"><div class="stat-num">4</div><div class="stat-label">Aspek yang Dianalisis</div></div>
+      <div class="cov-stat"><div class="stat-num">13</div><div class="stat-label">Gap Teridentifikasi</div></div>
+      <div class="cov-stat"><div class="stat-num">9</div><div class="stat-label">Dokumen Referensi</div></div>
+      <div class="cov-stat"><div class="stat-num">8</div><div class="stat-label">Gap Ekosistem Dokumen</div></div>
+    </div>
+    <div class="cover-desc">
+      <p>💡 <strong style="color:var(--gold)">Apa yang akan kita bahas hari ini?</strong><br>
+      Pertama, kita petakan kondisi SOP yang berjalan saat ini — apa yang sudah kuat, dan area mana yang masih memerlukan penguatan. Kedua, kita telaah apakah dokumen pendukung yang ada sudah benar-benar menjawab kebutuhan operasional di lapangan. Ketiga, kita rumuskan kerangka penyempurnaan yang konkret dan terarah.</p>
+    </div>
+    <div class="callout callout-info mt-16" style="max-width:680px">
+      <div class="callout-icon">🎯</div>
+      <div class="callout-body">
+        <strong>Tujuan Akhir</strong>
+        <p>SOP Kupen yang dapat dipahami dan dijalankan secara mandiri oleh petugas baru sekalipun — tanpa bergantung pada penjelasan lisan, tanpa interpretasi yang berbeda-beda antar unit.</p>
       </div>
+    </div>
+  </div>
+</section>
 
-      <div class="cover-grid mt-24">
-        <div class="cov-stat">
-          <div class="stat-num">4</div>
-          <div class="stat-label">Aspek yang Dianalisis</div>
-        </div>
-        <div class="cov-stat">
-          <div class="stat-num">13</div>
-          <div class="stat-label">Gap Teridentifikasi</div>
-        </div>
-        <div class="cov-stat">
-          <div class="stat-num">9</div>
-          <div class="stat-label">Dokumen Referensi</div>
-        </div>
-        <div class="cov-stat">
-          <div class="stat-num">8</div>
-          <div class="stat-label">Gap Ekosistem Dokumen</div>
-        </div>
+<!-- ===== SLIDE 1: KONTEKS ===== -->
+<section class="slide" id="s-konteks">
+  <div>
+    <div class="section-tag">Bagian 1</div>
+    <h2>Konteks &amp; Latar Belakang</h2>
+    <p class="lead" style="max-width:680px;margin-top:10px;margin-bottom:26px">SOP Kupen adalah acuan utama seluruh Unit Bisnis dalam proses penyaluran kredit pensiun. Dokumen ini bersifat lintas fungsi — melibatkan Marketing, Operasional, Legal, Loan Monitoring, hingga Frontliner.</p>
+    <div class="callout callout-key">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body"><strong>Mengapa perlu ditelaah?</strong>
+        <p>Seiring berkembangnya kompleksitas proses dan bertambahnya fungsi yang terlibat, terdapat beberapa area yang berpotensi menimbulkan perbedaan interpretasi. Kajian ini hadir untuk mengidentifikasi area tersebut dan merumuskan penguatannya.</p>
       </div>
-
-      <div class="cover-desc mt-24">
-        <p>💡 <strong style="color:var(--accent-lt)">Apa yang akan kita bahas hari ini?</strong><br>
-        Pertama, kita petakan kondisi SOP yang berjalan saat ini — apa yang sudah kuat, dan area mana yang masih memerlukan penguatan. Kedua, kita telaah apakah dokumen pendukung yang ada sudah benar-benar menjawab kebutuhan operasional di lapangan. Ketiga, kita rumuskan kerangka penyempurnaan yang konkret dan terarah.</p>
+    </div>
+    <h3 class="mt-24 mb-8">Apabila Tidak Ditangani, Dapat Berdampak pada:</h3>
+    <div class="grid-2 mt-12">
+      <div class="gap-row" style="margin-bottom:0"><div class="gap-left"><span style="font-size:22px">📊</span></div><div class="gap-body"><strong>Ketidakseragaman Proses</strong><p>Pelaksanaan kredit yang berbeda-beda antar unit bisnis karena prosedur yang belum sepenuhnya terdefinisi.</p></div></div>
+      <div class="gap-row" style="margin-bottom:0"><div class="gap-left"><span style="font-size:22px">⚠️</span></div><div class="gap-body"><strong>Potensi Ketidaksesuaian Prosedur</strong><p>Bukan karena niat melanggar, melainkan karena ketentuan yang belum cukup eksplisit untuk situasi tertentu.</p></div></div>
+      <div class="gap-row" style="margin-bottom:0"><div class="gap-left"><span style="font-size:22px">🔍</span></div><div class="gap-body"><strong>Risiko Operasional yang Tersembunyi</strong><p>Risiko yang tidak teridentifikasi sejak awal karena tidak ada panduan untuk situasi di luar skenario standar.</p></div></div>
+      <div class="gap-row" style="margin-bottom:0"><div class="gap-left"><span style="font-size:22px">📉</span></div><div class="gap-body"><strong>Pemantauan yang Belum Terstandar</strong><p>Proses monitoring yang berbeda antar unit dapat mempengaruhi konsistensi kualitas portofolio kredit.</p></div></div>
+    </div>
+    <div class="callout callout-info mt-24">
+      <div class="callout-icon">🔍</div>
+      <div class="callout-body"><strong>Dua Lapisan Analisis</strong>
+        <p><strong>Lapisan 1:</strong> Gap pada SOP Kupen itu sendiri — blind spot dan area yang belum terdefinisi dalam teks SOP yang berlaku.<br>
+        <strong>Lapisan 2:</strong> Kondisi ekosistem dokumen referensinya — apakah dokumen pendukung yang diklaim mengisi gap tersebut benar-benar menjawab kebutuhan operasional di lapangan.</p>
       </div>
+    </div>
+  </div>
+</section>
 
-      <div class="callout callout-info mt-24" style="max-width:680px">
-        <div class="callout-icon">🎯</div>
-        <div class="callout-body">
-          <strong>Tujuan Akhir</strong>
-          <p>SOP Kupen yang dapat dipahami dan dijalankan secara mandiri oleh petugas baru sekalipun — tanpa bergantung pada penjelasan lisan, tanpa interpretasi yang berbeda-beda antar unit.</p>
+<!-- ===== SLIDE 2: PETA SOP ===== -->
+<section class="slide" id="s-peta">
+  <div>
+    <div class="section-tag">Bagian 2</div>
+    <h2>Peta Kelengkapan SOP Kupen</h2>
+    <p class="lead" style="margin-top:10px;margin-bottom:24px">SOP Kupen sudah memiliki fondasi yang kuat pada Aspek Produk. Ketimpangan terjadi pada aspek-aspek operasional yang menentukan konsistensi eksekusi di lapangan.</p>
+    <div class="aspect-map">
+      <div class="aspect-card prod"><div class="asp-icon">📦</div><div class="asp-title">Produk</div><div class="asp-status"><span class="badge badge-ok">✓ Memadai</span></div><div class="asp-desc">Kategori produk, syarat nasabah, suku bunga, fee, dan persyaratan dokumen telah diatur dengan baik. Menjadi fokus utama SOP saat ini dan menjadi fondasi yang solid.</div></div>
+      <div class="aspect-card sys"><div class="asp-icon">⚙️</div><div class="asp-title">Sistem</div><div class="asp-status"><span class="badge badge-need">⚡ Perlu Penguatan</span></div><div class="asp-desc">Flagging, autentikasi/SPTB, auto settlement, DMS/DCRM, dan mekanisme reversal disebutkan tetapi tidak dijelaskan secara prosedural. Terdapat banyak gap pada aspek ini.</div></div>
+      <div class="aspect-card hr"><div class="asp-icon">👥</div><div class="asp-title">SDM</div><div class="asp-status"><span class="badge badge-warn">⚡ Perlu Penguatan</span></div><div class="asp-desc">Tabel distribusi tugas ada, namun terpecah per skenario tanpa kerangka terpadu. Jalur eskalasi dan batas kewenangan tidak terdefinisi secara jelas.</div></div>
+      <div class="aspect-card infra"><div class="asp-icon">🗂</div><div class="asp-title">Infrastruktur</div><div class="asp-status"><span class="badge badge-none">⚠ Perlu Perbaikan</span></div><div class="asp-desc">Banyak dokumen dirujuk tanpa kode atau tautan yang dapat diverifikasi. Tidak ada registri referensi yang terpusat untuk memudahkan pencarian.</div></div>
+      <div class="aspect-card dt"><div class="asp-icon">🌿</div><div class="asp-title">Decision Tree</div><div class="asp-status"><span class="badge badge-none">✗ Belum Ada</span></div><div class="asp-desc">Flowchart urutan tahapan ada, namun tidak terdapat panduan navigasi yang membantu petugas menentukan alur yang tepat berdasarkan kondisi pengajuan aktual yang dihadapi. Petugas yang menghadapi kasus di luar contoh SOP cenderung mengambil keputusan berdasarkan pengalaman pribadi.</div></div>
+    </div>
+    <div class="callout callout-warn mt-16">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body"><strong>Fokus yang Tidak Seimbang</strong>
+        <p>SOP yang berlaku saat ini secara tidak proporsional menempatkan Aspek Produk sebagai hampir satu-satunya bahasan utama. Seiring berkembangnya kompleksitas proses, cakupan yang ada tidak lagi memadai untuk memastikan konsistensi eksekusi lintas unit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 3: GAP SISTEM ===== -->
+<section class="slide" id="s-gap-sys">
+  <div>
+    <div class="section-tag">Bagian 3 — Aspek Sistem</div>
+    <h2>Area Penguatan: Sistem</h2>
+    <p class="lead" style="margin-top:10px;margin-bottom:22px">Aspek Sistem adalah area dengan gap paling berdampak. Tanpa prosedur yang jelas, proses teknis kritis menjadi bergantung pada interpretasi individu.</p>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
+      <div class="gap-body"><strong>Flagging Tidak Didefinisikan Secara Prosedural</strong>
+        <p>Petugas tidak memahami kapan flagging harus dipasang, bagaimana memverifikasinya, dan apa konsekuensi jika terlewat.</p>
+        <div class="gap-consequence"><p>Ditemukan kasus di mana flagging baru dipasang setelah lebih dari 2 bulan pencairan, menyebabkan risiko debitur menarik manfaat pensiun tanpa pemotongan angsuran.</p></div>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
+      <div class="gap-body"><strong>Tidak Ada SLA Pengiriman Daftar Nominatif Tagihan</strong>
+        <p>Kupen Hybrid mengandalkan ketepatan waktu pengiriman nominatif ke instansi (tgl 25) dan penerimaan dana (tgl 5). Tanpa SLA tertulis, keterlambatan tidak dapat dikenai tindakan korektif.</p>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
+      <div class="gap-body"><strong>Auto Settlement &amp; Standing Instruction Tidak Diatur Secara Prosedural</strong>
+        <p>Tidak ada panduan standar untuk verifikasi sebelum kredit dinyatakan aktif.</p>
+        <div class="gap-consequence"><p>Terjadi kasus di mana angsuran gagal didebet karena Standing Instruction tidak diaktifkan dengan benar — rekening relasi, nominal, atau jangka waktu salah.</p></div>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
+      <div class="gap-body"><strong>Mekanisme Reversal Tidak Memiliki SLA Pengajuan</strong>
+        <p>SOP hanya mengatur batas waktu eksekusi reversal (H+1 setelah persetujuan), tetapi tidak mengatur batas waktu pengajuan persetujuan itu sendiri. Pengajuan dapat tertunda berhari-hari tanpa ada dasar ketentuan yang dilanggar.</p>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
+      <div class="gap-body"><strong>DMS/DCRM Disebutkan Sebagai Aktivitas Wajib Tanpa Prosedur Ringkas</strong>
+        <p>Petugas baru tidak memiliki panduan tentang apa yang diperiksa DCRM, kapan harus diajukan, dan implikasinya jika registrasi belum selesai saat pencairan ingin dilakukan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 4: GAP SDM ===== -->
+<section class="slide" id="s-gap-sdm">
+  <div>
+    <div class="section-tag">Bagian 3 — Aspek SDM</div>
+    <h2>Area Penguatan: SDM</h2>
+    <p class="lead" style="margin-top:10px;margin-bottom:22px">Kejelasan tanggung jawab adalah kunci eksekusi yang konsisten. Berikut area yang memerlukan penajaman pada aspek SDM.</p>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
+      <div class="gap-body"><strong>Jalur Eskalasi Komite Kredit Perlu Didefinisikan</strong>
+        <p>Persetujuan oleh Komite Kredit sesuai limit kewenangan sudah diatur. Namun prosedur jika limit terlampaui — siapa yang dieskalasi dan dalam berapa hari — perlu ditambahkan.</p>
+        <div class="gap-consequence"><p>Pengajuan yang melebihi limit sering tertahan tanpa kejelasan karena tidak ada ketentuan tertulis tentang langkah selanjutnya.</p></div>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
+      <div class="gap-body"><strong>Matriks Distribusi Tugas Terpecah Per Skenario Tanpa Kerangka Terpadu</strong>
+        <p>Saat ini terdapat tiga tabel terpisah (A.1, A.2, A.3) per skenario. Diperlukan kerangka terpadu agar petugas yang menangani skenario campuran memiliki panduan yang lengkap.</p>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
+      <div class="gap-body"><strong>SLA dan Batas Kewenangan Loan Monitoring Perlu Diperjelas</strong>
+        <p>Batas hari yang memicu tindakan (kapan SP1, SP2, SP3 diterbitkan) dan kapan kasus dieskalasi ke Remedial perlu didefinisikan secara eksplisit. Waktu penerbitan SP saat ini sangat bervariasi antar unit bisnis.</p>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
+      <div class="gap-body"><strong>Ketentuan Pensiun Janda Berada di Footnote</strong>
+        <p>Kewajiban kunjungan kediaman dan verifikasi lingkungan untuk debitur Pensiun Janda saat ini hanya tercantum di footnote tabel distribusi tugas. Penempatan di badan ketentuan utama akan memastikan informasi ini tidak terlewati.</p>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-left"><span class="impact impact-l">● Rendah</span></div>
+      <div class="gap-body"><strong>Standar Kompetensi Minimum Per Peran Perlu Ditetapkan</strong>
+        <p>Kompetensi minimum sebelum seseorang dapat ditugaskan sebagai RO, Loan Monitoring, atau Bagian Operasional Kupen belum tercantum. Standar ini penting untuk memastikan kesiapan yang terukur.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLIDE 5: GAP INFRA + DT ===== -->
+<section class="slide" id="s-gap-infra">
+  <div>
+    <div class="section-tag">Bagian 3 — Infrastruktur &amp; Decision Tree</div>
+    <h2>Area Penguatan: Infrastruktur &amp; Navigasi</h2>
+    <div class="grid-2 mt-16" style="align-items:start">
+      <div>
+        <h3 class="mb-8">Infrastruktur Dokumen</h3>
+        <div class="gap-row"><div class="gap-left"><span class="impact impact-h">● Tinggi</span></div><div class="gap-body"><strong>Kode Standar Dokumen Rujukan Belum Ada</strong><p>SOP merujuk ke lebih dari 8 dokumen dengan nama panjang yang tidak selalu konsisten. Kode standar seperti <code style="background:var(--sky-lt);color:var(--sky);padding:1px 5px;border-radius:4px;font-size:11.5px;font-weight:700">JUK-FLG-TSP</code> akan memudahkan pelacakan dan pencarian.</p></div></div>
+        <div class="gap-row"><div class="gap-left"><span class="impact impact-m">● Sedang</span></div><div class="gap-body"><strong>Registri Terpusat Ekosistem Kupen Belum Tersedia</strong><p>Satu titik referensi yang menampilkan seluruh dokumen aktif beserta versi dan keterkaitan antar dokumen akan mengurangi risiko penggunaan dokumen yang sudah tidak berlaku.</p></div></div>
+        <div class="gap-row"><div class="gap-left"><span class="impact impact-m">● Sedang</span></div><div class="gap-body"><strong>Elemen Minimum MCC &amp; Formulir Aplikasi Belum Distandarkan</strong><p>MCC dan formulir aplikasi diwajibkan, namun elemen minimum yang harus ada belum dijelaskan secara eksplisit.</p></div></div>
+      </div>
+      <div>
+        <h3 class="mb-8">Decision Tree</h3>
+        <div class="compare-box">
+          <div class="compare-col left"><div class="compare-label">Flowchart yang Ada</div><p>Menggambarkan urutan langkah dalam satu skenario → Berguna untuk gambaran umum &amp; pelatihan dasar.</p></div>
+          <div class="compare-col right"><div class="compare-label" style="color:var(--navy-lt)">Decision Tree yang Diperlukan</div><p>Membantu petugas memilih jalur tepat berdasarkan kondisi aktual yang dihadapi → Berguna saat kasus nyata di lapangan.</p></div>
+        </div>
+        <div class="callout callout-warn">
+          <div class="callout-icon">🌿</div>
+          <div class="callout-body"><strong>5 Cabang yang Diperlukan</strong>
+            <p>Kupen Baru/Take Over · Kupen II/III · Kupen Rehab · Kupen Hybrid (termasuk fase peralihan) · Penanganan Keterlambatan &amp; Collection</p>
+          </div>
+        </div>
+        <div class="callout callout-key">
+          <div class="callout-icon">💡</div>
+          <div class="callout-body"><p>Tanpa decision tree, petugas yang menghadapi kasus di luar contoh SOP cenderung mengambil keputusan berdasarkan pengalaman pribadi — menciptakan praktik yang tidak seragam antar unit.</p></div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ===== SLIDE 1: KONTEKS ===== -->
-  <section class="slide" id="s-konteks">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 1</div>
-      <h2>Konteks &amp; Latar Belakang</h2>
-      <p class="lead" style="max-width:680px; margin-top:10px; margin-bottom:28px;">SOP Kupen adalah acuan utama seluruh Unit Bisnis dalam proses penyaluran kredit pensiun. Dokumen ini bersifat lintas fungsi — melibatkan Marketing, Operasional, Legal, Loan Monitoring, hingga Frontliner.</p>
-
-      <div class="callout callout-key">
-        <div class="callout-icon">💡</div>
-        <div class="callout-body">
-          <strong>Mengapa perlu ditelaah?</strong>
-          <p>Seiring berkembangnya kompleksitas proses dan bertambahnya fungsi yang terlibat, terdapat beberapa area yang berpotensi menimbulkan perbedaan interpretasi. Kajian ini hadir untuk mengidentifikasi area tersebut dan merumuskan penguatannya.</p>
-        </div>
-      </div>
-
-      <h3 class="mt-24 mb-8">Apabila Tidak Ditangani, Dapat Berdampak pada:</h3>
-      <div class="grid-2 mt-12">
-        <div class="gap-row" style="margin-bottom:0">
-          <div class="gap-left"><span style="font-size:24px">📊</span></div>
-          <div class="gap-body"><strong>Ketidakseragaman Proses</strong><p>Pelaksanaan kredit yang berbeda-beda antar unit bisnis karena prosedur yang belum sepenuhnya terdefinisi.</p></div>
-        </div>
-        <div class="gap-row" style="margin-bottom:0">
-          <div class="gap-left"><span style="font-size:24px">⚠️</span></div>
-          <div class="gap-body"><strong>Potensi Ketidaksesuaian Prosedur</strong><p>Bukan karena niat melanggar, melainkan karena ketentuan yang belum cukup eksplisit untuk situasi tertentu.</p></div>
-        </div>
-        <div class="gap-row" style="margin-bottom:0">
-          <div class="gap-left"><span style="font-size:24px">🔍</span></div>
-          <div class="gap-body"><strong>Risiko Operasional yang Tersembunyi</strong><p>Risiko yang tidak teridentifikasi sejak awal karena tidak ada panduan untuk situasi di luar skenario standar.</p></div>
-        </div>
-        <div class="gap-row" style="margin-bottom:0">
-          <div class="gap-left"><span style="font-size:24px">📉</span></div>
-          <div class="gap-body"><strong>Pemantauan yang Belum Terstandar</strong><p>Proses monitoring yang berbeda antar unit dapat mempengaruhi konsistensi kualitas portofolio kredit.</p></div>
-        </div>
-      </div>
-
-      <div class="callout callout-info mt-24">
-        <div class="callout-icon">🔍</div>
-        <div class="callout-body">
-          <strong>Dua Lapisan Analisis</strong>
-          <p><strong style="color:var(--sky-lt)">Lapis 1</strong> — Kondisi SOP Kupen itu sendiri: area yang masih dapat diperkuat. &nbsp;|&nbsp; <strong style="color:#5DC48A">Lapis 2</strong> — Kondisi ekosistem dokumen referensinya: apakah dokumen pendukung sudah benar-benar menjawab kebutuhan operasional di lapangan.</p>
-        </div>
+<!-- ===== SLIDE 6: ILUSTRASI ===== -->
+<section class="slide" id="s-skenario">
+  <div>
+    <div class="section-tag">Bagian 4</div>
+    <h2>Ilustrasi: Apa yang Terjadi di Lapangan</h2>
+    <p class="lead" style="margin-top:10px;margin-bottom:22px">Tiga skenario berikut menggambarkan bagaimana area yang belum terdefinisi dapat berwujud dalam eksekusi sehari-hari. Ini bukan kesalahan individu — melainkan kondisi yang dapat dicegah dengan SOP yang lebih lengkap.</p>
+    <div class="scenario">
+      <div class="scenario-header"><div class="sce-num">A</div><h3>Flagging &amp; Proses Pencairan — Gap Aspek Sistem</h3></div>
+      <div class="scenario-body">
+        <div class="sce-col current"><div class="sce-col-label">⚠ Kondisi Tanpa Panduan yang Cukup</div><p>Petugas menginterpretasikan "flagging sudah dipasang" sebagai pengajuan sudah dikirim — tanpa panduan bahwa ada dua tahap persetujuan sebelum flagging efektif. Selama beberapa waktu, manfaat pensiun diterima di bank lama tanpa pemotongan angsuran. Tidak ada dasar tertulis untuk tindakan korektif karena SLA belum tercantum di SOP.</p></div>
+        <div class="sce-col ideal"><div class="sce-col-label">✓ Dengan SOP yang Diperkuat</div><p>SOP mengatur: flagging wajib diverifikasi efektif dalam jangka waktu tertentu sejak pencairan. Bagian Operasional wajib melaporkan status flagging ke Supervisor pada titik pantau yang terdefinisi. Kegagalan flagging memicu prosedur eskalasi yang jelas — siapa yang bertindak, kapan, dan bagaimana.</p></div>
       </div>
     </div>
-  </section>
-
-  <!-- ===== SLIDE 2: PETA KELENGKAPAN ===== -->
-  <section class="slide" id="s-peta">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 2</div>
-      <h2>Peta Kelengkapan SOP Saat Ini</h2>
-      <p class="lead" style="max-width:680px; margin-top:10px; margin-bottom:28px;">SOP Kupen telah memuat ketentuan dasar yang solid. Peta berikut menggambarkan kondisi setiap aspek — mana yang sudah kuat, dan mana yang memerlukan penguatan lebih lanjut.</p>
-
-      <div class="aspect-map">
-        <div class="aspect-card prod">
-          <div class="asp-icon">📦</div>
-          <div class="asp-title">Produk</div>
-          <div class="asp-status"><span class="badge badge-ok">✓ Memadai</span></div>
-          <div class="asp-desc">Kategori produk, syarat nasabah, suku bunga, fee, dan persyaratan dokumen telah diatur dengan baik. Ini adalah fondasi yang kuat dan menjadi fokus utama SOP saat ini.</div>
-        </div>
-        <div class="aspect-card sys">
-          <div class="asp-icon">⚙️</div>
-          <div class="asp-title">Sistem</div>
-          <div class="asp-status"><span class="badge badge-need">↑ Perlu Penguatan</span></div>
-          <div class="asp-desc">Flagging, autentikasi/SPTB, auto settlement, DMS/DCRM, dan mekanisme reversal sudah disebutkan — namun belum dijelaskan secara prosedural. Terdapat area yang perlu diperjelas.</div>
-        </div>
-        <div class="aspect-card hr">
-          <div class="asp-icon">👥</div>
-          <div class="asp-title">SDM</div>
-          <div class="asp-status"><span class="badge badge-need">↑ Perlu Penguatan</span></div>
-          <div class="asp-desc">Tabel distribusi tugas sudah ada, namun terpecah per skenario. Diperlukan kerangka terpadu agar petugas yang menangani skenario campuran memiliki panduan yang jelas.</div>
-        </div>
-        <div class="aspect-card infra">
-          <div class="asp-icon">🗂</div>
-          <div class="asp-title">Infrastruktur</div>
-          <div class="asp-status"><span class="badge badge-warn">⊘ Perlu Perbaikan</span></div>
-          <div class="asp-desc">Banyak dokumen dirujuk tanpa kode standar yang konsisten. Belum ada registri referensi terpusat yang memudahkan petugas menemukan dokumen yang tepat dengan cepat.</div>
-        </div>
-        <div class="aspect-card dt">
-          <div class="asp-icon">🌿</div>
-          <div class="asp-title">Decision Tree</div>
-          <div class="asp-status"><span class="badge badge-none">✗ Belum Ada</span></div>
-          <div class="asp-desc">Flowchart urutan tahapan sudah ada. Namun belum tersedia decision tree yang membantu petugas menentukan jalur yang tepat berdasarkan kondisi aktual yang dihadapi — Kupen Baru, Take Over, Kupen II/III, Rehab, Hybrid, Janda, Remote.</div>
-        </div>
-      </div>
-
-      <div class="compare-box mt-24">
-        <div class="compare-col left">
-          <div class="col-label">Kondisi yang Ditemukan</div>
-          <div class="compare-item">SOP sangat kuat di aspek Produk, namun aspek lain masih perlu diperkuat</div>
-          <div class="compare-item">Petugas baru mengandalkan penjelasan lisan karena SOP belum cukup operasional untuk semua situasi</div>
-          <div class="compare-item">Tabel distribusi tugas belum mencakup kondisi campuran atau jalur eskalasi</div>
-          <div class="compare-item">Dokumen rujukan sulit dilacak tanpa kode standar yang konsisten</div>
-        </div>
-        <div class="compare-col right">
-          <div class="col-label">Yang Ingin Dicapai</div>
-          <div class="compare-item">Ketentuan produk dan sistem berjalan sejajar dan saling merujuk</div>
-          <div class="compare-item">SOP dapat dipahami secara mandiri oleh petugas yang baru bergabung</div>
-          <div class="compare-item">Matriks tugas mencakup kondisi normal dan kondisi khusus dengan jalur eskalasi yang jelas</div>
-          <div class="compare-item">Semua rujukan memiliki kode standar dan dapat langsung diakses</div>
-        </div>
+    <div class="scenario">
+      <div class="scenario-header"><div class="sce-num">B</div><h3>Debitur Menunggak &amp; Tanggung Jawab Antar Fungsi — Gap Aspek SDM</h3></div>
+      <div class="scenario-body">
+        <div class="sce-col current"><div class="sce-col-label">⚠ Kondisi Tanpa Panduan yang Cukup</div><p>RO dan Loan Monitoring sama-sama merujuk ke SOP yang menyebut perpindahan tanggung jawab, namun batas hari yang memicu perpindahan tersebut tidak tertulis. Masing-masing fungsi saling menunggu. Tidak ada yang merasa melanggar ketentuan karena pemicu tidak terdefinisi di SOP.</p></div>
+        <div class="sce-col ideal"><div class="sce-col-label">✓ Dengan SOP yang Diperkuat</div><p>SOP mendefinisikan secara eksplisit: batas hari tanggung jawab RO, waktu paling lambat laporan diserahkan ke Loan Monitoring, kapan SP1/SP2/SP3 diterbitkan, dan kapan kasus dialihkan ke Remedial. Setiap fungsi tahu persis apa yang menjadi tugasnya dan kapan.</p></div>
       </div>
     </div>
-  </section>
-
-  <!-- ===== SLIDE 3: GAP SISTEM ===== -->
-  <section class="slide" id="s-gap-sistem">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 3 — Aspek Sistem</div>
-      <h2>Area Penguatan: Sistem</h2>
-      <p class="lead" style="margin-top:10px; margin-bottom:10px;">Aspek sistem adalah area yang paling memerlukan pendalaman prosedural. Berikut adalah area yang teridentifikasi.</p>
-      <div class="callout callout-info" style="margin-bottom:24px">
-        <div class="callout-icon">📌</div>
-        <div class="callout-body"><strong>Skala Dampak</strong><p><span style="color:#E8746A">● Tinggi</span> — Berdampak langsung pada konsistensi eksekusi &nbsp;|&nbsp; <span style="color:#E8C45A">● Sedang</span> — Berpotensi menimbulkan ketidakseragaman &nbsp;|&nbsp; <span style="color:#5DC48A">● Rendah</span> — Dapat ditangani bertahap</p></div>
-      </div>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
-        <div class="gap-body">
-          <strong>Prosedur Flagging Perlu Diperjelas</strong>
-          <p>Flagging sudah disebutkan sebagai aktivitas wajib, namun belum ada panduan prosedural tentang kapan harus dipasang, bagaimana memverifikasi keberhasilannya, dan apa tindakan jika proses tidak berjalan sesuai rencana.</p>
-          <div class="gap-consequence"><p>Tanpa SLA yang tertulis, keterlambatan tidak dapat ditindaklanjuti secara terstandar karena tidak ada acuan tertulis yang dilanggar.</p></div>
-        </div>
-      </div>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
-        <div class="gap-body">
-          <strong>SLA Pengiriman Daftar Nominatif Perlu Ditetapkan</strong>
-          <p>Kupen Hybrid bergantung pada ketepatan waktu pengiriman nominatif ke instansi (tgl 25) dan penerimaan dana (tgl 5). Penetapan SLA secara tertulis akan memberikan dasar yang jelas untuk tindakan korektif jika terjadi keterlambatan.</p>
-        </div>
-      </div>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
-        <div class="gap-body">
-          <strong>Auto Settlement &amp; Standing Instruction Perlu Panduan Verifikasi</strong>
-          <p>Standing Instruction perlu diverifikasi sebelum kredit dinyatakan aktif. Panduan standar untuk verifikasi rekening relasi, nominal, dan jangka waktu akan mencegah kasus angsuran gagal didebet.</p>
-        </div>
-      </div>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
-        <div class="gap-body">
-          <strong>SLA Pengajuan Reversal Perlu Dilengkapi</strong>
-          <p>Batas waktu eksekusi reversal sudah diatur (H+1 setelah persetujuan), namun batas waktu pengajuan persetujuan itu sendiri belum tercantum. Keduanya perlu hadir bersama.</p>
-        </div>
-      </div>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
-        <div class="gap-body">
-          <strong>Prosedur Ringkas DMS/DCRM Perlu Ditambahkan</strong>
-          <p>DMS/DCRM disebutkan sebagai aktivitas wajib, namun belum ada panduan ringkas tentang apa yang diperiksa, kapan diajukan, dan implikasinya jika belum selesai saat pencairan ingin dilakukan.</p>
-        </div>
+    <div class="scenario">
+      <div class="scenario-header"><div class="sce-num">C</div><h3>Debitur Kupen Hybrid Memasuki Masa Pensiun — Gap Decision Tree</h3></div>
+      <div class="scenario-body">
+        <div class="sce-col current"><div class="sce-col-label">⚠ Kondisi Tanpa Panduan yang Cukup</div><p>Tanpa decision tree, tidak ada pemicu yang jelas bagi Marketing untuk segera bertindak saat SK Pensiun terbit. Pengajuan dokumen administrasi ke Taspen tertunda, kantor bayar belum bermigrasi, angsuran mulai tertunggak — bukan karena kondisi debitur, melainkan karena proses internal yang belum terdefinisi.</p></div>
+        <div class="sce-col ideal"><div class="sce-col-label">✓ Dengan SOP yang Diperkuat</div><p>Decision tree memuat cabang khusus Kupen Hybrid: "Apakah SK Pensiun dan SKPP sudah terbit? → Ya. Maka: Marketing wajib mengajukan dokumen ke Taspen/ASABRI dalam 5 hari kerja. Bagian Operasional memantau hingga gaji pensiun efektif masuk." — Ada penanggung jawab, ada batas waktu, ada titik pantau.</p></div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ===== SLIDE 4: GAP SDM ===== -->
-  <section class="slide" id="s-gap-sdm">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 3 — Aspek SDM</div>
-      <h2>Area Penguatan: SDM</h2>
-      <p class="lead" style="margin-top:10px; margin-bottom:24px;">Kejelasan tanggung jawab adalah kunci eksekusi yang konsisten. Berikut area yang memerlukan penajaman pada aspek SDM.</p>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
-        <div class="gap-body">
-          <strong>Jalur Eskalasi Komite Kredit Perlu Didefinisikan</strong>
-          <p>Persetujuan oleh Komite Kredit sesuai limit kewenangan sudah diatur. Namun prosedur jika limit terlampaui — siapa yang dieskalasi dan dalam berapa hari — perlu ditambahkan agar pengajuan tidak tertahan tanpa kejelasan.</p>
-        </div>
-      </div>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
-        <div class="gap-body">
-          <strong>Matriks Distribusi Tugas Perlu Diintegrasikan</strong>
-          <p>Saat ini terdapat tiga tabel terpisah (A.1, A.2, A.3) per skenario. Diperlukan kerangka terpadu agar petugas yang menangani skenario campuran — misalnya take over sekaligus Kupen II — memiliki panduan yang lengkap.</p>
-        </div>
-      </div>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
-        <div class="gap-body">
-          <strong>SLA dan Batas Kewenangan Loan Monitoring Perlu Diperjelas</strong>
-          <p>Peran Loan Monitoring sudah disebutkan. Namun batas hari yang memicu tindakan (kapan SP1, SP2, SP3 diterbitkan) dan kapan kasus dieskalasi ke Remedial perlu didefinisikan secara eksplisit agar konsisten antar unit.</p>
-        </div>
-      </div>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
-        <div class="gap-body">
-          <strong>Ketentuan Pensiun Janda Perlu Dipindahkan ke Badan Ketentuan</strong>
-          <p>Kewajiban kunjungan kediaman dan verifikasi lingkungan untuk debitur Pensiun Janda saat ini hanya tercantum di footnote. Penempatan di badan ketentuan utama akan memastikan informasi ini tidak terlewati.</p>
-        </div>
-      </div>
-
-      <div class="gap-row">
-        <div class="gap-left"><span class="impact impact-l">● Rendah</span></div>
-        <div class="gap-body">
-          <strong>Standar Kompetensi Minimum Per Peran Perlu Ditetapkan</strong>
-          <p>Kompetensi minimum sebelum seseorang dapat ditugaskan sebagai RO, Loan Monitoring, atau Bagian Operasional Kupen belum tercantum. Standar ini penting untuk memastikan kesiapan yang terukur.</p>
-        </div>
+<!-- ===== SLIDE 7: INVENTARISASI ===== -->
+<section class="slide" id="s-inventaris">
+  <div>
+    <div class="section-tag">Bagian 5</div>
+    <h2>Inventarisasi Ekosistem Dokumen</h2>
+    <p class="lead" style="margin-top:10px;margin-bottom:22px">SOP Kupen merujuk ke 9 dokumen pendukung. Berikut peta lengkap ekosistem dokumen Kupen beserta fungsi masing-masing.</p>
+    <table class="eco-table">
+      <thead><tr><th>Kode</th><th>Nama Dokumen</th><th>Tipe</th><th>Fungsi dalam Ekosistem</th><th>Status Telaah</th></tr></thead>
+      <tbody>
+        <tr><td><span class="doc-code">SOP-KPN</span></td><td>SOP Kredit Pensiun (Kupen)</td><td><span class="badge badge-ok">SOP Induk</span></td><td>Kebijakan dan proses kredit — acuan utama seluruh unit bisnis</td><td><span class="badge badge-ok">✓ Tersedia</span></td></tr>
+        <tr><td><span class="doc-code">JUK-FLG-TSP</span></td><td>Juklak Aplikasi Flagging Taspen</td><td><span class="badge badge-need">Juklak Teknis</span></td><td>Panduan operasional penggunaan aplikasi flagging web Taspen</td><td><span class="badge badge-ok">✓ Ditelaah</span></td></tr>
+        <tr><td><span class="doc-code">JUK-FLG-ASB</span></td><td>Juklak Aplikasi Flagging ASABRI</td><td><span class="badge badge-need">Juklak Teknis</span></td><td>Panduan operasional penggunaan aplikasi flagging ASABRI</td><td><span class="badge badge-warn">○ Belum Ditelaah</span></td></tr>
+        <tr><td><span class="doc-code">JUK-SPTB</span></td><td>Juklak Autentikasi &amp; SPTB</td><td><span class="badge badge-need">Juklak Teknis</span></td><td>Prosedur autentikasi pensiunan dan pengumpulan SPTB</td><td><span class="badge badge-warn">○ Belum Ditelaah</span></td></tr>
+        <tr><td><span class="doc-code">JUK-DCRM</span></td><td>Juklak Pemeriksaan Dokumen (DCRM)</td><td><span class="badge badge-need">Juklak Teknis</span></td><td>Pemeriksaan dokumen pengajuan kredit oleh Dept. Manajemen Dokumen</td><td><span class="badge badge-warn">○ Belum Ditelaah</span></td></tr>
+        <tr><td><span class="doc-code">SOP-ASR</span></td><td>Prosedur Pengelolaan Asuransi</td><td><span class="badge badge-ok">SOP Pendukung</span></td><td>Klaim asuransi, premi, reversal angsuran debitur meninggal</td><td><span class="badge badge-warn">○ Belum Ditelaah</span></td></tr>
+        <tr><td><span class="doc-code">SOP-DOK</span></td><td>Prosedur Pengelolaan Dokumentasi</td><td><span class="badge badge-ok">SOP Pendukung</span></td><td>Penyimpanan, peminjaman, pengelolaan dokumen kredit</td><td><span class="badge badge-warn">○ Belum Ditelaah</span></td></tr>
+        <tr><td><span class="doc-code">SOP-TO</span></td><td>Prosedur Take Over Kredit Konsumer</td><td><span class="badge badge-ok">SOP Pendukung</span></td><td>Mekanisme pengajuan dan eksekusi take over dari lembaga lain</td><td><span class="badge badge-warn">○ Belum Ditelaah</span></td></tr>
+        <tr><td><span class="doc-code">SOP-EDPM</span></td><td>Kebijakan Pengelolaan e-Dapem</td><td><span class="badge badge-none">Kebijakan</span></td><td>Pemeriksaan daftar penerima manfaat pensiun elektronik</td><td><span class="badge badge-warn">○ Belum Ditelaah</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout callout-warn mt-16">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body"><strong>7 dari 9 Dokumen Belum Ditelaah</strong>
+        <p>Dari telaah terhadap JUK-FLG-TSP saja telah terlihat adanya pola kondisi yang cukup signifikan. Tidak menutup kemungkinan dokumen referensi lain yang belum ditelaah juga menunjukkan pola yang serupa, sehingga hal ini menjadi area prioritas untuk kajian lanjutan. Selain itu, saat ini masih terdapat beberapa dokumen yang sedang dalam tahap inventarisasi untuk memastikan apakah dokumen tersebut termasuk dalam ekosistem referensi SOP Kupen atau tidak. Oleh karena itu, pemetaan dalam dokumen ini dapat terus berkembang seiring dengan proses identifikasi dan penelaahan dokumen referensi yang lebih lengkap.</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ===== SLIDE 5: GAP INFRA + DT ===== -->
-  <section class="slide" id="s-gap-infra">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 3 — Infrastruktur &amp; Decision Tree</div>
-      <h2>Area Penguatan: Infrastruktur &amp; Navigasi</h2>
-
-      <div class="grid-2 mt-16" style="gap:20px; align-items:start">
-        <div>
-          <h3 class="mb-8">Infrastruktur Dokumen</h3>
-
-          <div class="gap-row">
-            <div class="gap-left"><span class="impact impact-h">● Tinggi</span></div>
-            <div class="gap-body">
-              <strong>Kode Standar Dokumen Rujukan</strong>
-              <p>SOP merujuk ke lebih dari 8 dokumen dengan nama panjang yang tidak selalu konsisten. Kode standar seperti <code style="background:rgba(255,255,255,0.08);padding:1px 6px;border-radius:4px;font-size:12px">JUK-FLG-TSP</code> akan memudahkan pelacakan dan pencarian.</p>
-            </div>
-          </div>
-
-          <div class="gap-row">
-            <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
-            <div class="gap-body">
-              <strong>Registri Terpusat Ekosistem Kupen</strong>
-              <p>Satu titik referensi yang menampilkan seluruh dokumen aktif beserta versi dan keterkaitan antar dokumen akan mengurangi risiko penggunaan dokumen yang sudah tidak berlaku.</p>
-            </div>
-          </div>
-
-          <div class="gap-row">
-            <div class="gap-left"><span class="impact impact-m">● Sedang</span></div>
-            <div class="gap-body">
-              <strong>Elemen Minimum MCC &amp; Formulir Aplikasi</strong>
-              <p>MCC dan formulir aplikasi diwajibkan, namun elemen minimum yang harus ada belum dijelaskan. Standar ini penting untuk memastikan kualitas yang konsisten.</p>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <h3 class="mb-8">Decision Tree</h3>
-          <div class="card" style="margin-bottom:16px">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:12px">
-              <div>
-                <div style="color:var(--gray-mid);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px">Flowchart yang Ada</div>
-                <div style="color:rgba(255,255,255,0.65);line-height:1.6">Menggambarkan urutan langkah dalam satu skenario &nbsp;→ Berguna untuk gambaran umum &amp; pelatihan</div>
-              </div>
-              <div>
-                <div style="color:var(--accent-lt);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px">Decision Tree yang Diperlukan</div>
-                <div style="color:rgba(255,255,255,0.75);line-height:1.6">Membantu petugas memilih jalur yang tepat berdasarkan kondisi aktual di hadapannya &nbsp;→ Berguna saat kasus nyata di lapangan</div>
-              </div>
-            </div>
-          </div>
-          <div class="callout callout-warn">
-            <div class="callout-icon">🌿</div>
-            <div class="callout-body">
-              <strong>5 Cabang yang Diperlukan</strong>
-              <p>Kupen Baru/Take Over · Kupen II/III · Kupen Rehab · Kupen Hybrid (termasuk fase peralihan) · Penanganan Keterlambatan &amp; Collection</p>
-            </div>
-          </div>
-          <div class="callout callout-key mt-8">
-            <div class="callout-icon">💡</div>
-            <div class="callout-body"><p>Tanpa decision tree, petugas yang menghadapi kasus di luar contoh SOP cenderung mengambil keputusan berdasarkan pengalaman pribadi — menciptakan praktik yang tidak seragam antar unit.</p></div>
-          </div>
-        </div>
+<!-- ===== SLIDE 8: TELAAH JUK ===== -->
+<section class="slide" id="s-telaah">
+  <div>
+    <div class="section-tag">Bagian 5 — Telaah JUK-FLG-TSP</div>
+    <h2>Apa yang Dibahas &amp; Apa yang Belum Dijawab</h2>
+    <p class="lead" style="margin-top:10px;margin-bottom:22px">JUK-FLG-TSP merupakan salah satu dokumen yang sering dirujuk sebagai referensi dalam proses flagging pada operasional kredit pensiun. Pada bagian ini, dokumen tersebut digunakan sebagai contoh telaah terhadap dokumen referensi yang berada dalam ekosistem SOP Kupen. Melalui penelaahan ini, dapat dilihat komposisi isi dokumen serta relevansinya terhadap proses kredit pensiun, sekaligus memberikan gambaran mengenai area yang masih memerlukan penguatan dalam menjawab kebutuhan operasional yang muncul dari SOP.</p>
+    <div class="content-breakdown">
+      <div class="donut-wrap">
+        <svg class="donut-svg" width="150" height="150" viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="55" fill="none" stroke="#E8EFF8" stroke-width="26"/>
+          <circle cx="75" cy="75" r="55" fill="none" stroke="#2B85D8" stroke-width="26" stroke-dasharray="207.3 138.2" stroke-dashoffset="0"/>
+          <circle cx="75" cy="75" r="55" fill="none" stroke="#52BF87" stroke-width="26" stroke-dasharray="51.8 293.7" stroke-dashoffset="-207.3"/>
+          <circle cx="75" cy="75" r="55" fill="none" stroke="#F0C060" stroke-width="26" stroke-dasharray="51.8 293.7" stroke-dashoffset="-259.1"/>
+          <circle cx="75" cy="75" r="55" fill="none" stroke="#E07B72" stroke-width="26" stroke-dasharray="17.3 328.2" stroke-dashoffset="-310.9"/>
+          <circle cx="75" cy="75" r="55" fill="none" stroke="#9B8AE0" stroke-width="26" stroke-dasharray="17.3 328.2" stroke-dashoffset="-328.2"/>
+        </svg>
+        <div class="donut-center"><div class="val">~60%</div><div class="lbl">Panduan UI</div></div>
+      </div>
+      <div class="donut-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#2B85D8"></div><div class="legend-text">Panduan login, navigasi, pengisian formulir, klik tombol</div><div class="legend-pct">~60%</div></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#52BF87"></div><div class="legend-text">Jenis-jenis status flagging</div><div class="legend-pct">~15%</div></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F0C060"></div><div class="legend-text">Mekanisme teknis booking, flagging, top up</div><div class="legend-pct">~15%</div></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E07B72"></div><div class="legend-text">Struktur biaya</div><div class="legend-pct">~5%</div></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#9B8AE0"></div><div class="legend-text">Proses persetujuan 2 tahap ⚡ <strong style="color:var(--red)">Paling kritis</strong></div><div class="legend-pct">~5%</div></div>
       </div>
     </div>
-  </section>
-
-  <!-- ===== SLIDE 6: ILUSTRASI SKENARIO ===== -->
-  <section class="slide" id="s-skenario">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 4</div>
-      <h2>Ilustrasi: Apa yang Terjadi di Lapangan</h2>
-      <p class="lead" style="margin-top:10px; margin-bottom:24px;">Tiga skenario berikut menggambarkan bagaimana area yang belum terdefinisi dapat berwujud dalam eksekusi sehari-hari. Ini bukan kejadian yang disebabkan oleh kesalahan individu — melainkan kondisi yang dapat dicegah dengan SOP yang lebih lengkap.</p>
-
-      <div class="scenario">
-        <div class="scenario-header">
-          <div class="sce-num">A</div>
-          <h3>Flagging &amp; Proses Pencairan — Gap Aspek Sistem</h3>
-        </div>
-        <div class="scenario-body">
-          <div class="sce-col current">
-            <div class="sce-col-label">⚠ Kondisi Tanpa Panduan yang Cukup</div>
-            <p>Petugas menginterpretasikan "flagging sudah dipasang" sebagai pengajuan sudah dikirim ke sistem — tanpa panduan bahwa ada dua tahap persetujuan sebelum flagging efektif. Selama beberapa waktu, manfaat pensiun diterima di bank lama tanpa pemotongan angsuran. Tidak ada dasar tertulis untuk tindakan korektif karena SLA belum tercantum di SOP.</p>
-          </div>
-          <div class="sce-col ideal">
-            <div class="sce-col-label">✓ Dengan SOP yang Diperkuat</div>
-            <p>SOP mengatur: flagging wajib diverifikasi efektif dalam jangka waktu tertentu sejak pencairan. Bagian Operasional wajib melaporkan status flagging ke Supervisor pada titik pantau yang terdefinisi. Kegagalan flagging memicu prosedur eskalasi yang jelas — siapa yang bertindak, kapan, dan bagaimana.</p>
-          </div>
-        </div>
+    <div class="int-bridge">
+      <div class="int-box sop">
+        <h4>SOP Kupen menjawab</h4>
+        <ul>
+          <li>Flagging harus dipasang setelah pencairan</li>
+          <li>Flagging harus dipantau selama kredit berjalan</li>
+          <li>Flagging dibuka saat kredit lunas</li>
+          <li>TAT flagging diperbarui jika jangka waktu berubah</li>
+        </ul>
       </div>
-
-      <div class="scenario">
-        <div class="scenario-header">
-          <div class="sce-num">B</div>
-          <h3>Debitur Menunggak &amp; Tanggung Jawab Antar Fungsi — Gap Aspek SDM</h3>
-        </div>
-        <div class="scenario-body">
-          <div class="sce-col current">
-            <div class="sce-col-label">⚠ Kondisi Tanpa Panduan yang Cukup</div>
-            <p>RO dan Loan Monitoring sama-sama merujuk ke SOP yang menyebut perpindahan tanggung jawab, namun batas hari yang memicu perpindahan tersebut tidak tertulis. Masing-masing fungsi saling menunggu. Tidak ada yang merasa melanggar ketentuan karena pemicu tidak terdefinisi di SOP.</p>
-          </div>
-          <div class="sce-col ideal">
-            <div class="sce-col-label">✓ Dengan SOP yang Diperkuat</div>
-            <p>SOP mendefinisikan secara eksplisit: batas hari tanggung jawab RO, waktu paling lambat laporan diserahkan ke Loan Monitoring, kapan SP1/SP2/SP3 diterbitkan, dan kapan kasus dialihkan ke Remedial. Setiap fungsi tahu persis apa yang menjadi tugasnya dan kapan.</p>
-          </div>
-        </div>
+      <div class="int-box gap-col">
+        <h4>Tidak dijawab oleh keduanya</h4>
+        <div class="gap-arrow">⟺</div>
+        <ul style="list-style:none;padding:0;text-align:center">
+          <li style="font-size:11px;color:var(--red);padding:2px 0">Kapan?</li>
+          <li style="font-size:11px;color:var(--red);padding:2px 0">Oleh siapa?</li>
+          <li style="font-size:11px;color:var(--red);padding:2px 0">Jika gagal?</li>
+        </ul>
       </div>
-
-      <div class="scenario">
-        <div class="scenario-header">
-          <div class="sce-num">C</div>
-          <h3>Debitur Kupen Hybrid Memasuki Masa Pensiun — Gap Decision Tree</h3>
-        </div>
-        <div class="scenario-body">
-          <div class="sce-col current">
-            <div class="sce-col-label">⚠ Kondisi Tanpa Panduan yang Cukup</div>
-            <p>Tanpa decision tree, tidak ada pemicu yang jelas bagi Marketing untuk segera bertindak saat SK Pensiun terbit. Pengajuan dokumen administrasi ke Taspen tertunda, kantor bayar belum bermigrasi, angsuran mulai tertunggak — bukan karena kondisi debitur, melainkan karena proses internal yang belum terdefinisi.</p>
-          </div>
-          <div class="sce-col ideal">
-            <div class="sce-col-label">✓ Dengan SOP yang Diperkuat</div>
-            <p>Decision tree memuat cabang khusus Kupen Hybrid: "Apakah SK Pensiun dan SKPP sudah terbit? → Ya. Maka: Marketing wajib mengajukan dokumen ke Taspen/ASABRI dalam 5 hari kerja. Bagian Operasional memantau hingga gaji pensiun efektif masuk." — Ada penanggung jawab, ada batas waktu, ada titik pantau.</p>
-          </div>
-        </div>
+      <div class="int-box juk">
+        <h4>JUK-FLG-TSP menjawab</h4>
+        <ul>
+          <li>Cara login dan navigasi aplikasi Taspen</li>
+          <li>Cara mengisi formulir dan klik submit</li>
+          <li>Cara membaca status di layar</li>
+          <li>Cara mengajukan open flagging dan top up</li>
+        </ul>
       </div>
     </div>
-  </section>
-
-  <!-- ===== SLIDE 7: INVENTARISASI DOKUMEN ===== -->
-  <section class="slide" id="s-inventaris">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 5</div>
-      <h2>Inventarisasi Ekosistem Dokumen</h2>
-      <p class="lead" style="margin-top:10px; margin-bottom:24px;">SOP Kupen merujuk ke 9 dokumen pendukung. Berikut adalah peta lengkap ekosistem dokumen Kupen beserta fungsi masing-masing dalam proses kredit pensiun.</p>
-
-      <table class="eco-table">
-        <thead>
-          <tr>
-            <th>Kode</th>
-            <th>Nama Dokumen</th>
-            <th>Tipe</th>
-            <th>Fungsi dalam Ekosistem</th>
-            <th>Status Telaah</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><span class="doc-code">SOP-KPN</span></td>
-            <td>SOP Kredit Pensiun (Kupen)</td>
-            <td><span class="badge badge-ok">SOP Induk</span></td>
-            <td>Kebijakan dan proses kredit — acuan utama seluruh unit bisnis</td>
-            <td><span class="badge badge-ok">✓ Tersedia</span></td>
-          </tr>
-          <tr>
-            <td><span class="doc-code">JUK-FLG-TSP</span></td>
-            <td>Juklak Aplikasi Flagging Taspen</td>
-            <td><span class="badge badge-need">Juklak Teknis</span></td>
-            <td>Panduan operasional penggunaan aplikasi flagging web Taspen</td>
-            <td><span class="badge badge-ok">✓ Ditelaah</span></td>
-          </tr>
-          <tr>
-            <td><span class="doc-code">JUK-FLG-ASB</span></td>
-            <td>Juklak Aplikasi Flagging ASABRI</td>
-            <td><span class="badge badge-need">Juklak Teknis</span></td>
-            <td>Panduan operasional penggunaan aplikasi flagging ASABRI</td>
-            <td><span class="badge badge-warn">○ Belum Ditelaah</span></td>
-          </tr>
-          <tr>
-            <td><span class="doc-code">JUK-SPTB</span></td>
-            <td>Juklak Autentikasi &amp; SPTB</td>
-            <td><span class="badge badge-need">Juklak Teknis</span></td>
-            <td>Prosedur autentikasi pensiunan dan pengumpulan SPTB</td>
-            <td><span class="badge badge-warn">○ Belum Ditelaah</span></td>
-          </tr>
-          <tr>
-            <td><span class="doc-code">JUK-DCRM</span></td>
-            <td>Juklak Pemeriksaan Dokumen (DCRM Ritel)</td>
-            <td><span class="badge badge-need">Juklak Teknis</span></td>
-            <td>Pemeriksaan dokumen pengajuan kredit oleh Dept. Manajemen Dokumen</td>
-            <td><span class="badge badge-warn">○ Belum Ditelaah</span></td>
-          </tr>
-          <tr>
-            <td><span class="doc-code">SOP-ASR</span></td>
-            <td>Prosedur Pengelolaan Asuransi</td>
-            <td><span class="badge badge-ok">SOP Pendukung</span></td>
-            <td>Klaim asuransi, premi, reversal angsuran debitur meninggal</td>
-            <td><span class="badge badge-warn">○ Belum Ditelaah</span></td>
-          </tr>
-          <tr>
-            <td><span class="doc-code">SOP-DOK</span></td>
-            <td>Prosedur Pengelolaan Dokumentasi</td>
-            <td><span class="badge badge-ok">SOP Pendukung</span></td>
-            <td>Penyimpanan, peminjaman, pengelolaan dokumen kredit</td>
-            <td><span class="badge badge-warn">○ Belum Ditelaah</span></td>
-          </tr>
-          <tr>
-            <td><span class="doc-code">SOP-TO</span></td>
-            <td>Prosedur Take Over Kredit Konsumer</td>
-            <td><span class="badge badge-ok">SOP Pendukung</span></td>
-            <td>Mekanisme pengajuan dan eksekusi take over dari lembaga lain</td>
-            <td><span class="badge badge-warn">○ Belum Ditelaah</span></td>
-          </tr>
-          <tr>
-            <td><span class="doc-code">SOP-EDPM</span></td>
-            <td>Kebijakan Pengelolaan e-Dapem</td>
-            <td><span class="badge badge-none">Kebijakan</span></td>
-            <td>Pemeriksaan daftar penerima manfaat pensiun elektronik</td>
-            <td><span class="badge badge-warn">○ Belum Ditelaah</span></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="callout callout-warn mt-24">
-        <div class="callout-icon">⚠️</div>
-        <div class="callout-body">
-          <strong>Dokumen Yang Belum Ditelaah</strong>
-          <p>Dari telaah terhadap JUK-FLG-TSP saja telah terlihat adanya pola kondisi yang cukup signifikan. Tidak menutup kemungkinan dokumen referensi lain yang belum ditelaah juga menunjukkan pola yang serupa, sehingga hal ini menjadi area prioritas untuk kajian lanjutan. Selain itu, saat ini masih terdapat beberapa dokumen yang sedang dalam tahap inventarisasi untuk memastikan apakah dokumen tersebut termasuk dalam ekosistem referensi SOP Kupen atau tidak. Oleh karena itu, pemetaan dalam dokumen ini dapat terus berkembang seiring dengan proses identifikasi dan penelaahan dokumen referensi yang lebih lengkap.</p>
-        </div>
+    <div class="callout callout-warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body"><strong>Temuan Utama</strong>
+        <p>Masalah bukan pada ketiadaan dokumen teknis — JUK-FLG-TSP ada dan isinya cukup detail secara teknis. Masalahnya adalah ketidakhadiran lapisan integrasi yang menyambungkan dokumen teknis tersebut dengan konteks operasional di SOP Kupen.</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ===== SLIDE 8: TELAAH JUK-FLG-TSP ===== -->
-  <section class="slide" id="s-telaah">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 5 — Telaah JUK-FLG-TSP</div>
-      <h2>Apa yang Dibahas &amp; Apa yang Belum Dijawab</h2>
-      <p class="lead" style="margin-top:10px; margin-bottom:24px;"> JUK-FLG-TSP merupakan salah satu dokumen yang sering dirujuk sebagai referensi dalam proses flagging pada operasional kredit pensiun. Pada bagian ini, dokumen tersebut digunakan sebagai contoh telaah terhadap dokumen referensi yang berada dalam ekosistem SOP Kupen. Melalui penelaahan ini, dapat dilihat komposisi isi dokumen serta relevansinya terhadap proses kredit pensiun, sekaligus memberikan gambaran mengenai area yang masih memerlukan penguatan dalam menjawab kebutuhan operasional yang muncul dari SOP.</p>
+<!-- ===== SLIDE 9: GAP EKOSISTEM ===== -->
+<section class="slide" id="s-gap-eko">
+  <div>
+    <div class="section-tag">Bagian 5 — Gap Ekosistem</div>
+    <h2>Gap pada Ekosistem Dokumen</h2>
+    <p class="lead" style="margin-top:10px;margin-bottom:22px">Dari telaah terhadap JUK-FLG-TSP saja, teridentifikasi <strong>8 area gap</strong> antara SOP Kupen dan dokumen referensi yang diklaim mengisinya.</p>
+    <div class="eco-gap-item"><div class="eco-gap-num">1</div><div class="eco-gap-body"><strong>Proses persetujuan dua tahap tidak tercermin di SOP Kupen</strong><p>SOP menyebut "pemasangan flagging" seolah satu langkah tunggal. Faktanya, terdapat dua tahap persetujuan sebelum efektif: Cabang → Main Account Kantor Pusat Bank → PT Taspen.</p><div class="eco-ref">Ref: <code>SOP-KPN</code> hal. Pemasangan Flagging | <code>JUK-FLG-TSP</code> hal. Persetujuan</div></div></div>
+    <div class="eco-gap-item"><div class="eco-gap-num">2</div><div class="eco-gap-body"><strong>Tidak ada SLA antara submit permohonan dari cabang dan flagging efektif di Taspen</strong><p>Petugas tidak mengetahui berapa lama masa tunggu yang normal dan kapan harus mengambil tindakan jika proses tidak kunjung selesai.</p></div></div>
+    <div class="eco-gap-item"><div class="eco-gap-num">3</div><div class="eco-gap-body"><strong>Booking hanya berlaku 24 jam — tidak ada ketentuan tindakan jika expired</strong><p>SOP tidak mengatur apakah pencairan boleh dilakukan sebelum booking dikonfirmasi, dan tidak ada prosedur jika booking expired sebelum permohonan diajukan.</p></div></div>
+    <div class="eco-gap-item"><div class="eco-gap-num">4</div><div class="eco-gap-body"><strong>Tidak ada ketentuan tindakan jika status flagging calon debitur "Booked di Mitra Lain"</strong><p>JUK-FLG-TSP menampilkan informasi ini di layar, namun tidak ada ketentuan di SOP Kupen tentang apa yang harus dilakukan dan siapa yang memutuskan.</p></div></div>
+    <div class="eco-gap-item"><div class="eco-gap-num">5</div><div class="eco-gap-body"><strong>Open flagging saat pelunasan tidak diatur: kapan wajib diajukan, siapa yang memonitor, apa tindakan jika ditolak</strong><p>SOP menyebut open flagging saat pelunasan, namun tidak mengatur prosedur detailnya sama sekali.</p></div></div>
+    <div class="eco-gap-item sys"><div class="eco-gap-num">6</div><div class="eco-gap-body"><strong>Mekanisme top up flagging untuk Kupen II/III tidak dijelaskan di SOP Kupen</strong><p>Tidak ada ketentuan jika TAT baru lebih pendek atau sama dengan yang sudah ada. Ini adalah satu-satunya gap yang "Terjawab Sebagian" oleh JUK-FLG-TSP.</p></div></div>
+    <div class="eco-gap-item sys"><div class="eco-gap-num">7</div><div class="eco-gap-body"><strong>Biaya flagging tidak disebutkan di SOP Kupen</strong><p>Tidak ada pos anggaran, prosedur akses ulang, maupun kontrol biaya di unit bisnis. Biaya: Rp8.000 checking, Rp10.000 booking, Rp15.000 flagging/top up, ditambah biaya pemeliharaan tahunan.</p></div></div>
+    <div class="eco-gap-item infra"><div class="eco-gap-num">8</div><div class="eco-gap-body"><strong>JUK-FLG-TSP tidak menyebut SOP Kupen — keterkaitan hanya satu arah</strong><p>Tidak ada rujukan balik dan tidak ada konteks kredit dalam JUK-FLG-TSP. Dokumen teknis dan SOP berdiri sendiri-sendiri tanpa koneksi bilateral.</p></div></div>
+  </div>
+</section>
 
-      <div class="content-breakdown">
-        <div class="donut-wrap">
-          <svg class="donut-svg" width="160" height="160" viewBox="0 0 160 160">
-            <circle cx="80" cy="80" r="60" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="28"/>
-            <!-- 60% UI guide: 226.2 -->
-            <circle cx="80" cy="80" r="60" fill="none" stroke="#4A90D9" stroke-width="28" stroke-dasharray="226.2 150.8" stroke-dashoffset="0"/>
-            <!-- 15% status: 56.5 -->
-            <circle cx="80" cy="80" r="60" fill="none" stroke="#5DC48A" stroke-width="28" stroke-dasharray="56.5 320.5" stroke-dashoffset="-226.2"/>
-            <!-- 15% mekanik: 56.5 -->
-            <circle cx="80" cy="80" r="60" fill="none" stroke="#E8C45A" stroke-width="28" stroke-dasharray="56.5 320.5" stroke-dashoffset="-282.7"/>
-            <!-- 5% biaya: 18.8 -->
-            <circle cx="80" cy="80" r="60" fill="none" stroke="#E07B72" stroke-width="28" stroke-dasharray="18.8 358.2" stroke-dashoffset="-339.2"/>
-            <!-- 5% approval: 18.8 -->
-            <circle cx="80" cy="80" r="60" fill="none" stroke="#B89AE8" stroke-width="28" stroke-dasharray="18.8 358.2" stroke-dashoffset="-358"/>
-          </svg>
-          <div class="donut-center"><div class="val">~60%</div><div class="lbl">Panduan UI</div></div>
-        </div>
-        <div class="donut-legend">
-          <div class="legend-item"><div class="legend-dot" style="background:#4A90D9"></div><span class="legend-text">Panduan login, navigasi menu, pengisian field, klik tombol</span><span class="legend-pct">60%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#5DC48A"></div><span class="legend-text">Jenis-jenis status flagging</span><span class="legend-pct">15%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#E8C45A"></div><span class="legend-text">Mekanisme teknis booking, open flagging, top up</span><span class="legend-pct">15%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#E07B72"></div><span class="legend-text">Struktur biaya flagging</span><span class="legend-pct">5%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:#B89AE8"></div><span class="legend-text">Proses persetujuan dua tahap (kritis!)</span><span class="legend-pct">5%</span></div>
-        </div>
+<!-- ===== SLIDE 10: KERANGKA ===== -->
+<section class="slide" id="s-kerangka">
+  <div>
+    <div class="section-tag">Bagian 6</div>
+    <h2>Kerangka Penyempurnaan SOP</h2>
+    <p class="lead" style="margin-top:10px;margin-bottom:22px">Penyempurnaan menggunakan pendekatan empat aspek terpadu — memandang SOP bukan semata sebagai dokumen ketentuan produk, melainkan sebagai sistem panduan operasional yang lengkap.</p>
+    <div class="grid-2" style="margin-bottom:20px;align-items:start">
+      <div>
+        <h3 class="mb-8">Pendekatan Empat Aspek</h3>
+        <div class="card card-top-green" style="margin-bottom:10px"><strong style="font-size:13px;color:var(--green)">1 · Produk</strong><p style="font-size:12.5px;margin-top:4px;color:var(--text-sm)">Pertahankan yang ada. Ketentuan kredit, kategori, persyaratan, suku bunga, fee — sudah memadai.</p></div>
+        <div class="card card-top-sky" style="margin-bottom:10px"><strong style="font-size:13px;color:var(--sky)">2 · Sistem</strong><p style="font-size:12.5px;margin-top:4px;color:var(--text-sm)">Lengkapi dengan SLA, prosedur verifikasi, dan panduan penanganan kondisi tidak normal untuk flagging, auto settlement, DMS/DCRM, reversal.</p></div>
+        <div class="card card-top-gold" style="margin-bottom:10px"><strong style="font-size:13px;color:var(--gold)">3 · SDM</strong><p style="font-size:12.5px;margin-top:4px;color:var(--text-sm)">Integrasikan matriks distribusi tugas, definisikan jalur eskalasi, tetapkan SLA per fungsi dan standar kompetensi minimum.</p></div>
+        <div class="card card-top-red"><strong style="font-size:13px;color:var(--red)">4 · Infrastruktur</strong><p style="font-size:12.5px;margin-top:4px;color:var(--text-sm)">Terapkan kode standar, bangun registri terpusat, standarisasi elemen minimum MCC dan formulir aplikasi.</p></div>
       </div>
-
-      <div class="callout callout-warn">
-        <div class="callout-icon">🔎</div>
-        <div class="callout-body">
-          <strong>Temuan Kritis</strong>
-          <p>Proses persetujuan dua tahap — Cabang → Main Account Kantor Pusat Bank → PT Taspen — hanya mendapat porsi 5% dalam JUK-FLG-TSP, padahal ini adalah fakta operasional yang paling kritis. SOP Kupen menyebut "pemasangan flagging" seolah satu langkah tunggal yang selesai setelah submit dari cabang.</p>
-        </div>
-      </div>
-
-      <div class="int-bridge mt-24">
-        <div class="int-box sop">
-          <h4>SOP Kupen Menjawab</h4>
-          <ul>
-            <li>Flagging dipasang setelah pencairan</li>
-            <li>Flagging dipantau selama kredit berjalan</li>
-            <li>Flagging dibuka saat kredit lunas</li>
-            <li>TAT diperbarui jika jangka waktu berubah</li>
-          </ul>
-        </div>
-        <div class="int-box gap">
-          <div class="gap-arrow">⟷</div>
-          <h4>Area yang Belum Dijawab Keduanya</h4>
-        </div>
-        <div class="int-box juk">
-          <h4>JUK-FLG-TSP Menjawab</h4>
-          <ul>
-            <li>Cara login dan navigasi aplikasi</li>
-            <li>Cara mengisi formulir dan submit</li>
-            <li>Cara membaca status di layar</li>
-            <li>Cara mengajukan open flagging &amp; top up</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="card mt-16" style="background:rgba(192,57,43,0.07);border-color:rgba(192,57,43,0.25)">
-        <h4 style="color:#E07B72;margin-bottom:10px;font-size:14px">Yang Belum Dijawab oleh Keduanya</h4>
-        <div class="grid-2" style="gap:10px">
-          <div style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6">• SLA antar tahap dalam proses dua tahap approval<br>• Tindakan jika booking expired sebelum permohonan diajukan</div>
-          <div style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6">• Tindakan jika status tidak normal atau proses gagal<br>• Kapan open flagging wajib diajukan setelah pelunasan</div>
-        </div>
+      <div>
+        <h3 class="mb-8">6 Prinsip Penyempurnaan</h3>
+        <div class="principle-item"><div class="principle-num">1</div><div class="principle-body"><strong>Satu Dokumen, Satu Tafsir</strong><p>Setiap ketentuan ditulis dengan presisi yang cukup sehingga tidak memungkinkan interpretasi yang berbeda.</p></div></div>
+        <div class="principle-item"><div class="principle-num">2</div><div class="principle-body"><strong>Semua Istilah Teknis Didefinisikan</strong><p>Tidak ada istilah yang diasumsikan sudah dipahami — termasuk flagging, SPTB, dan DCRM.</p></div></div>
+        <div class="principle-item"><div class="principle-num">3</div><div class="principle-body"><strong>Setiap Aktivitas Punya Pemilik &amp; Batas Waktu</strong><p>Tidak ada aktivitas yang hanya disebutkan tanpa kejelasan siapa yang bertanggung jawab.</p></div></div>
+        <div class="principle-item"><div class="principle-num">4</div><div class="principle-body"><strong>Semua Rujukan Dapat Dilacak</strong><p>Setiap dokumen yang dirujuk memiliki kode standar yang konsisten dan dapat diakses petugas.</p></div></div>
+        <div class="principle-item"><div class="principle-num">5</div><div class="principle-body"><strong>SOP Dapat Dibaca Mandiri</strong><p>Petugas baru harus dapat memahami proses Kupen secara mandiri tanpa bergantung pada penjelasan lisan.</p></div></div>
+        <div class="principle-item"><div class="principle-num">6</div><div class="principle-body"><strong>Dokumen Referensi Terhubung Bilateral</strong><p>SOP Kupen merujuk ke dokumen referensi, dan dokumen referensi menyediakan konteks kredit yang cukup.</p></div></div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ===== SLIDE 9: GAP EKOSISTEM ===== -->
-  <section class="slide" id="s-gap-ekosistem">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 5 — Register Gap Ekosistem</div>
-      <h2>Gap pada Keterkaitan Antar Dokumen</h2>
-      <p class="lead" style="margin-top:10px; margin-bottom:24px;">Berikut adalah 8 area yang teridentifikasi dari telaah keterkaitan SOP Kupen dan JUK-FLG-TSP — menggambarkan titik proses yang belum sepenuhnya terjembatani.</p>
-
-      <div class="gap-row">
-        <div class="gap-left"><div style="font-size:11px;font-weight:700;color:var(--sky-lt)">Sistem</div><div style="font-size:22px;margin-top:4px">1</div></div>
-        <div class="gap-body">
-          <strong>Dua Tahap Persetujuan Flagging Belum Tercermin di SOP</strong>
-          <p>SOP Kupen menyebut flagging sebagai satu langkah. Faktanya ada dua tahap persetujuan. Informasi ini belum tersambung ke konteks kredit di JUK-FLG-TSP.</p>
-        </div>
-      </div>
-      <div class="gap-row">
-        <div class="gap-left"><div style="font-size:11px;font-weight:700;color:var(--sky-lt)">Sistem</div><div style="font-size:22px;margin-top:4px">2</div></div>
-        <div class="gap-body">
-          <strong>SLA antara Submit Permohonan dan Flagging Efektif Belum Ditetapkan</strong>
-          <p>Tidak ada SLA yang mendefinisikan berapa lama antara pengajuan dari cabang sampai flagging efektif di Taspen.</p>
-        </div>
-      </div>
-      <div class="gap-row">
-        <div class="gap-left"><div style="font-size:11px;font-weight:700;color:var(--sky-lt)">Sistem</div><div style="font-size:22px;margin-top:4px">3</div></div>
-        <div class="gap-body">
-          <strong>Booking Berlaku 24 Jam — Belum Ada Ketentuan Terkait di SOP</strong>
-          <p>Masa berlaku booking 24 jam adalah fakta operasional penting. Belum ada ketentuan apakah pencairan boleh dilakukan sebelum booking dikonfirmasi, dan apa yang dilakukan jika booking expired.</p>
-        </div>
-      </div>
-      <div class="gap-row">
-        <div class="gap-left"><div style="font-size:11px;font-weight:700;color:var(--sky-lt)">Sistem</div><div style="font-size:22px;margin-top:4px">4</div></div>
-        <div class="gap-body">
-          <strong>Tindakan Jika Status "Booked di Mitra Lain" Belum Diatur</strong>
-          <p>Jika calon debitur memiliki status "Booked di Mitra Lain", belum ada ketentuan di SOP tentang apakah pengajuan dapat dilanjutkan dan siapa yang memutuskan.</p>
-        </div>
-      </div>
-      <div class="gap-row">
-        <div class="gap-left"><div style="font-size:11px;font-weight:700;color:var(--sky-lt)">Sistem</div><div style="font-size:22px;margin-top:4px">5</div></div>
-        <div class="gap-body">
-          <strong>Open Flagging Saat Pelunasan — Belum Ada SLA Pengajuan</strong>
-          <p>Open flagging saat pelunasan sudah disebutkan di SOP, namun kapan wajib diajukan, siapa yang memonitor, dan tindakan jika ditolak belum tercantum.</p>
-        </div>
-      </div>
-      <div class="gap-row">
-        <div class="gap-left"><div style="font-size:11px;font-weight:700;color:#E8C45A">Sistem</div><div style="font-size:22px;margin-top:4px">6</div></div>
-        <div class="gap-body">
-          <strong>Mekanisme Top Up Flagging untuk Kupen II/III — Terjawab Sebagian</strong>
-          <p>JUK-FLG-TSP menjelaskan cara top up secara teknis, namun belum mencakup situasi jika TAT baru lebih pendek atau sama dengan yang sebelumnya.</p>
-        </div>
-      </div>
-      <div class="gap-row">
-        <div class="gap-left"><div style="font-size:11px;font-weight:700;color:var(--sky-lt)">Sistem</div><div style="font-size:22px;margin-top:4px">7</div></div>
-        <div class="gap-body">
-          <strong>Biaya Flagging Belum Disebutkan di SOP Kupen</strong>
-          <p>Struktur biaya flagging tercantum di JUK-FLG-TSP namun tidak di SOP Kupen. Diperlukan ketentuan pos anggaran dan kontrol biaya di unit bisnis.</p>
-        </div>
-      </div>
-      <div class="gap-row">
-        <div class="gap-left"><div style="font-size:11px;font-weight:700;color:#E07B72">Infra</div><div style="font-size:22px;margin-top:4px">8</div></div>
-        <div class="gap-body">
-          <strong>Keterkaitan Hanya Satu Arah</strong>
-          <p>SOP Kupen merujuk ke JUK-FLG-TSP, namun JUK-FLG-TSP tidak merujuk balik ke SOP Kupen. Tidak ada konteks kredit dalam JUK-FLG-TSP — keterkaitan perlu dibuat bilateral.</p>
-        </div>
+<!-- ===== SLIDE 11: KESIMPULAN ===== -->
+<section class="slide" id="s-kesimpulan">
+  <div>
+    <div class="section-tag">Penutup</div>
+    <h2>Kesimpulan &amp; Langkah Selanjutnya</h2>
+    <p class="lead" style="margin-top:10px;margin-bottom:28px">Analisis dua lapisan ini memberikan gambaran yang utuh tentang kondisi SOP Kupen dan ekosistem dokumen referensinya — serta arah yang diperlukan untuk penguatan selanjutnya.</p>
+    <div class="roadmap-item"><div class="rm-num">01</div><div class="rm-body"><h4>SOP Kupen Sudah Memiliki Fondasi yang Kuat</h4><p>Aspek Produk sudah diatur dengan baik. Penyempurnaan bukan mengganti yang ada, melainkan memperkuatnya dengan kedalaman operasional pada aspek Sistem, SDM, dan Infrastruktur.</p></div></div>
+    <div class="rm-connector"></div>
+    <div class="roadmap-item"><div class="rm-num">02</div><div class="rm-body"><h4>Dokumen Referensi Perlu Lapisan Integrasi</h4><p>JUK-FLG-TSP adalah panduan teknis yang solid — namun belum tersambung ke konteks operasional kredit. Diperlukan lapisan integrasi yang menjembatani dokumen teknis dengan prosedur kredit.</p></div></div>
+    <div class="rm-connector"></div>
+    <div class="roadmap-item"><div class="rm-num">03</div><div class="rm-body"><h4>7 Dokumen Referensi Lain Menunggu Telaah</h4><p>Dari telaah satu dokumen saja sudah teridentifikasi 8 area yang perlu ditindaklanjuti. Telaah terhadap dokumen lainnya kemungkinan akan menghasilkan temuan dengan pola yang serupa.</p></div></div>
+    <div class="rm-connector"></div>
+    <div class="roadmap-item"><div class="rm-num">04</div><div class="rm-body"><h4>Penyempurnaan Konkret &amp; Terarah</h4><p>Langkah yang diperlukan sudah terpetakan: penguatan prosedural aspek Sistem, matriks SDM terpadu, standarisasi referensi dokumen, dan decision tree untuk 5 skenario utama Kupen.</p></div></div>
+    <div class="callout callout-success mt-24">
+      <div class="callout-icon">🎯</div>
+      <div class="callout-body"><strong>Tujuan Akhir yang Ingin Dicapai</strong>
+        <p>SOP Kupen yang dapat dijalankan secara konsisten oleh seluruh unit bisnis, dipahami secara mandiri oleh petugas baru, dan didukung oleh ekosistem dokumen yang terhubung secara bilateral — sehingga kualitas pelayanan kredit pensiun dapat terjaga dan terus ditingkatkan.</p>
       </div>
     </div>
-  </section>
-
-  <!-- ===== SLIDE 10: KERANGKA PENYEMPURNAAN ===== -->
-  <section class="slide" id="s-kerangka">
-    <div class="pb-52">
-      <div class="section-tag">Bagian 6</div>
-      <h2>Kerangka Penyempurnaan SOP</h2>
-      <p class="lead" style="margin-top:10px; margin-bottom:24px;">Penyempurnaan dirancang untuk memperkuat SOP yang sudah ada — bukan mengganti substansi ketentuan produk — dengan menambahkan kedalaman pada aspek Sistem, SDM, dan Infrastruktur, serta melengkapinya dengan decision tree.</p>
-
-      <div class="grid-4 mb-8">
-        <div class="card card-sky" style="text-align:center;padding:20px 16px">
-          <div style="font-size:28px;margin-bottom:8px">📦</div>
-          <div style="font-size:13px;font-weight:600;color:#5DC48A;margin-bottom:4px">Produk</div>
-          <div style="font-size:11px;color:rgba(255,255,255,0.55)">Tetap dipertahankan kekuatannya</div>
-          <div class="badge badge-ok" style="margin-top:8px">Memadai</div>
-        </div>
-        <div class="card" style="text-align:center;padding:20px 16px">
-          <div style="font-size:28px;margin-bottom:8px">⚙️</div>
-          <div style="font-size:13px;font-weight:600;color:var(--sky-lt);margin-bottom:4px">Sistem</div>
-          <div style="font-size:11px;color:rgba(255,255,255,0.55)">SLA, verifikasi, prosedur sistem</div>
-          <div class="badge badge-need" style="margin-top:8px">↑ Diperkuat</div>
-        </div>
-        <div class="card" style="text-align:center;padding:20px 16px">
-          <div style="font-size:28px;margin-bottom:8px">👥</div>
-          <div style="font-size:13px;font-weight:600;color:var(--accent-lt);margin-bottom:4px">SDM</div>
-          <div style="font-size:11px;color:rgba(255,255,255,0.55)">Matriks terpadu, jalur eskalasi</div>
-          <div class="badge badge-need" style="margin-top:8px">↑ Diperkuat</div>
-        </div>
-        <div class="card" style="text-align:center;padding:20px 16px">
-          <div style="font-size:28px;margin-bottom:8px">🗂</div>
-          <div style="font-size:13px;font-weight:600;color:#E07B72;margin-bottom:4px">Infrastruktur</div>
-          <div style="font-size:11px;color:rgba(255,255,255,0.55)">Kode standar, registri terpusat</div>
-          <div class="badge badge-warn" style="margin-top:8px">⊘ Diperbaiki</div>
-        </div>
-      </div>
-
-      <div class="callout callout-success mt-16">
-        <div class="callout-icon">🌿</div>
-        <div class="callout-body">
-          <strong>+ Decision Tree sebagai Komponen Wajib</strong>
-          <p>Mencakup 5 skenario: Kupen Baru/Take Over · Kupen II/III · Kupen Rehab · Kupen Hybrid · Penanganan Keterlambatan &amp; Collection</p>
-        </div>
-      </div>
-
-      <h3 class="mt-24 mb-8">6 Prinsip Penyempurnaan</h3>
-      <div class="grid-2" style="gap:12px">
-        <div class="principle-item">
-          <div class="principle-num">1</div>
-          <div class="principle-body">
-            <strong>Satu Dokumen, Satu Tafsir</strong>
-            <p>Setiap ketentuan ditulis dengan presisi yang cukup sehingga tidak memungkinkan interpretasi yang berbeda antar pembaca.</p>
-          </div>
-        </div>
-        <div class="principle-item">
-          <div class="principle-num">2</div>
-          <div class="principle-body">
-            <strong>Semua Istilah Teknis Didefinisikan</strong>
-            <p>Tidak ada istilah yang diasumsikan sudah dipahami — termasuk flagging, SPTB, dan DCRM.</p>
-          </div>
-        </div>
-        <div class="principle-item">
-          <div class="principle-num">3</div>
-          <div class="principle-body">
-            <strong>Setiap Aktivitas Punya Pemilik &amp; Batas Waktu</strong>
-            <p>Tidak ada aktivitas yang hanya disebutkan tanpa kejelasan siapa yang bertanggung jawab dan dalam berapa lama.</p>
-          </div>
-        </div>
-        <div class="principle-item">
-          <div class="principle-num">4</div>
-          <div class="principle-body">
-            <strong>Semua Rujukan Dapat Dilacak</strong>
-            <p>Setiap dokumen yang dirujuk memiliki kode standar yang konsisten dan dapat diakses oleh petugas.</p>
-          </div>
-        </div>
-        <div class="principle-item">
-          <div class="principle-num">5</div>
-          <div class="principle-body">
-            <strong>SOP Dapat Dibaca Mandiri</strong>
-            <p>Petugas yang baru bergabung harus dapat memahami proses Kupen secara mandiri tanpa bergantung pada penjelasan lisan.</p>
-          </div>
-        </div>
-        <div class="principle-item">
-          <div class="principle-num">6</div>
-          <div class="principle-body">
-            <strong>Dokumen Referensi Terhubung Bilateral</strong>
-            <p>SOP Kupen merujuk ke dokumen referensi, dan dokumen referensi menyediakan konteks kredit yang cukup — bukan hanya panduan teknis yang berdiri sendiri.</p>
-          </div>
-        </div>
-      </div>
+    <div class="grid-3 mt-16">
+      <div class="card card-top-sky" style="text-align:center"><div style="font-size:24px;margin-bottom:6px">⚙️</div><div style="font-size:12.5px;font-weight:700;color:var(--sky);margin-bottom:4px">Prioritas 1</div><div style="font-size:12px;color:var(--text-sm)">Penguatan prosedural Aspek Sistem &amp; penetapan SLA kritis</div></div>
+      <div class="card card-top-gold" style="text-align:center"><div style="font-size:24px;margin-bottom:6px">👥</div><div style="font-size:12.5px;font-weight:700;color:var(--gold);margin-bottom:4px">Prioritas 2</div><div style="font-size:12px;color:var(--text-sm)">Integrasi matriks SDM &amp; definisi jalur eskalasi</div></div>
+      <div class="card card-top-green" style="text-align:center"><div style="font-size:24px;margin-bottom:6px">🌿</div><div style="font-size:12.5px;font-weight:700;color:var(--green);margin-bottom:4px">Prioritas 3</div><div style="font-size:12px;color:var(--text-sm)">Pembangunan decision tree &amp; standarisasi registri dokumen</div></div>
     </div>
-  </section>
-
-  <!-- ===== SLIDE 11: KESIMPULAN ===== -->
-  <section class="slide" id="s-kesimpulan">
-    <div class="pb-52">
-      <div class="section-tag">Penutup</div>
-      <h2>Kesimpulan &amp; Langkah Selanjutnya</h2>
-      <p class="lead" style="margin-top:10px; margin-bottom:32px;">Analisis dua lapisan ini memberikan gambaran yang utuh tentang kondisi SOP Kupen dan ekosistem dokumen referensinya — serta arah yang diperlukan untuk penguatan selanjutnya.</p>
-
-      <div class="roadmap-item">
-        <div class="rm-num">01</div>
-        <div class="rm-body">
-          <h4>SOP Kupen Sudah Memiliki Fondasi yang Kuat</h4>
-          <p>Aspek Produk sudah diatur dengan baik. Penyempurnaan bukan mengganti yang ada, melainkan memperkuatnya dengan kedalaman operasional pada aspek Sistem, SDM, dan Infrastruktur.</p>
-        </div>
-      </div>
-      <div class="rm-connector"></div>
-      <div class="roadmap-item">
-        <div class="rm-num">02</div>
-        <div class="rm-body">
-          <h4>Dokumen Referensi Perlu Lapisan Integrasi</h4>
-          <p>JUK-FLG-TSP adalah panduan teknis yang solid — namun belum tersambung ke konteks operasional kredit. Diperlukan lapisan integrasi yang menjembatani dokumen teknis dengan prosedur kredit.</p>
-        </div>
-      </div>
-      <div class="rm-connector"></div>
-      <div class="roadmap-item">
-        <div class="rm-num">03</div>
-        <div class="rm-body">
-          <h4>7 Dokumen Referensi Lain Menunggu Telaah</h4>
-          <p>Dari telaah satu dokumen saja sudah teridentifikasi 8 area yang perlu ditindaklanjuti. Telaah terhadap dokumen lainnya kemungkinan akan menghasilkan temuan dengan pola yang serupa.</p>
-        </div>
-      </div>
-      <div class="rm-connector"></div>
-      <div class="roadmap-item">
-        <div class="rm-num">04</div>
-        <div class="rm-body">
-          <h4>Penyempurnaan Konkret &amp; Terarah</h4>
-          <p>Langkah yang diperlukan sudah terpetakan: penguatan prosedural aspek Sistem, matriks SDM terpadu, standarisasi referensi dokumen, dan decision tree untuk 5 skenario utama Kupen.</p>
-        </div>
-      </div>
-
-      <div class="callout callout-success mt-32">
-        <div class="callout-icon">🎯</div>
-        <div class="callout-body">
-          <strong>Tujuan Akhir yang Ingin Dicapai</strong>
-          <p>SOP Kupen yang dapat dijalankan secara konsisten oleh seluruh unit bisnis, dipahami secara mandiri oleh petugas baru, dan didukung oleh ekosistem dokumen yang terhubung secara bilateral — sehingga kualitas pelayanan kredit pensiun dapat terjaga dan terus ditingkatkan.</p>
-        </div>
-      </div>
-
-      <div class="grid-3 mt-24">
-        <div class="card" style="text-align:center">
-          <div style="font-size:26px;margin-bottom:8px">⚙️</div>
-          <div style="font-size:13px;font-weight:600;color:var(--sky-lt);margin-bottom:4px">Prioritas 1</div>
-          <div style="font-size:12px;color:rgba(255,255,255,0.6)">Penguatan prosedural Aspek Sistem &amp; penetapan SLA kritis</div>
-        </div>
-        <div class="card" style="text-align:center">
-          <div style="font-size:26px;margin-bottom:8px">👥</div>
-          <div style="font-size:13px;font-weight:600;color:var(--accent-lt);margin-bottom:4px">Prioritas 2</div>
-          <div style="font-size:12px;color:rgba(255,255,255,0.6)">Integrasi matriks SDM &amp; definisi jalur eskalasi</div>
-        </div>
-        <div class="card" style="text-align:center">
-          <div style="font-size:26px;margin-bottom:8px">🌿</div>
-          <div style="font-size:13px;font-weight:600;color:#5DC48A;margin-bottom:4px">Prioritas 3</div>
-          <div style="font-size:12px;color:rgba(255,255,255,0.6)">Pembangunan decision tree &amp; standarisasi registri dokumen</div>
-        </div>
-      </div>
-
-      <div style="text-align:center;margin-top:40px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08)">
-        <p style="font-size:12px;color:rgba(255,255,255,0.3);letter-spacing:0.06em">— Dokumen Terbatas. Untuk Keperluan Internal Tim Penyusun SOP Kredit Pensiun —</p>
-      </div>
+    <div style="text-align:center;margin-top:32px;padding-top:20px;border-top:1px solid var(--border)">
+      <p style="font-size:11.5px;color:var(--text-xs);letter-spacing:0.05em">— Dokumen Terbatas. Untuk Keperluan Internal Tim Penyusun SOP Kredit Pensiun —</p>
     </div>
-  </section>
+  </div>
+</section>
 
 </main>
 
@@ -1239,46 +862,280 @@
 </div>
 
 <script>
-  const slides = document.querySelectorAll('.slide');
-  const navItems = document.querySelectorAll('.nav-item');
-  let current = 0;
+// ─── SLIDE NAVIGATION ─────────────────────────────
+const slides = document.querySelectorAll('.slide');
+const navItems = document.querySelectorAll('.nav-item');
+let current = 0;
 
-  function goTo(idx) {
-    slides[current].classList.remove('active');
-    navItems[current].classList.remove('active');
-    current = idx;
-    slides[current].classList.add('active');
-    navItems[current].classList.add('active');
-    slides[current].scrollTop = 0;
-    document.getElementById('cur').textContent = current + 1;
-    document.getElementById('btn-prev').disabled = current === 0;
-    document.getElementById('btn-next').disabled = current === slides.length - 1;
-    navItems[current].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
+function goTo(idx) {
+  slides[current].classList.remove('active');
+  navItems[current].classList.remove('active');
+  current = idx;
+  slides[current].classList.add('active');
+  navItems[current].classList.add('active');
+  slides[current].scrollTop = 0;
+  document.getElementById('cur').textContent = current + 1;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === slides.length - 1;
+  navItems[current].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  // Close sidebar on mobile after navigation
+  if (window.innerWidth <= 900) closeSidebar();
+}
+function nextSlide() { if (current < slides.length - 1) goTo(current + 1); }
+function prevSlide() { if (current > 0) goTo(current - 1); }
+document.getElementById('tot').textContent = slides.length;
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevSlide();
+});
 
-  function nextSlide() { if (current < slides.length - 1) goTo(current + 1); }
-  function prevSlide() { if (current > 0) goTo(current - 1); }
+// ─── MOBILE SIDEBAR ───────────────────────────────
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
 
-  document.getElementById('tot').textContent = slides.length;
+// ─── EXPORT PDF ────────────────────────────────────
+function exportPDF() {
+  const btns = document.querySelectorAll('.export-btn,.export-doc-btn');
+  btns.forEach(b => b.disabled = true);
+  document.querySelector('.export-btn').textContent = '⏳ Menyiapkan...';
+  setTimeout(() => {
+    window.print();
+    document.querySelector('.export-btn').innerHTML = '🖨 Export PDF';
+    btns.forEach(b => b.disabled = false);
+  }, 200);
+}
 
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
-    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevSlide();
-  });
+// ─── EXPORT DOCX ───────────────────────────────────
+function exportDOCX() {
+  const btn = document.querySelector('.export-doc-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Menyiapkan DOCX...';
 
-  function exportPDF() {
-    const btn = document.querySelector('.export-btn');
-    btn.textContent = '⏳ Menyiapkan...';
-    btn.disabled = true;
+  // Build DOCX content using docx.js from CDN
+  const script = document.createElement('script');
+  script.src = 'https://unpkg.com/docx@8.5.0/build/index.js';
+  script.onload = () => buildAndDownloadDOCX(btn);
+  script.onerror = () => {
+    alert('Gagal memuat library DOCX. Pastikan Anda terhubung ke internet.');
+    btn.innerHTML = '📄 Export ke DOCX';
+    btn.disabled = false;
+  };
+  document.head.appendChild(script);
+}
 
-    // Brief delay so browser registers the UI change
-    setTimeout(() => {
-      window.print();
-      btn.innerHTML = '<span>⬇</span> Export PDF';
+function buildAndDownloadDOCX(btn) {
+  try {
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+            AlignmentType, BorderStyle, WidthType, ShadingType, LevelFormat,
+            VerticalAlign, PageBreak, Header, Footer, PageNumber } = docx;
+
+    const NAVY = "0F2447"; const GOLD = "D9901A"; const SKY = "2B85D8";
+    const GREEN = "1A7A4A"; const RED = "C0392B"; const AMB = "B86B00";
+    const SLATE = "3D5270"; const GRAYLT = "B8C8DA"; const WHITE = "FFFFFF";
+    const BGS = "F0F4FA"; const BGSURF = "FFFFFF";
+
+    const nb = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+    const nbs = { top: nb, bottom: nb, left: nb, right: nb, insideH: nb, insideV: nb };
+    const lb = (c, s=4) => ({ style: BorderStyle.SINGLE, size: s, color: c });
+    const sp = (b=0,a=0) => ({ spacing: { before: b, after: a, line: 276, lineRule: "auto" } });
+    const R = (text, o={}) => new TextRun({ text, font:"Calibri", size:o.sz||20, bold:o.bold||false, italics:o.it||false, color:o.c||"1A2C3D" });
+    const P = (ch, o={}) => new Paragraph({ children: Array.isArray(ch)?ch:[ch], alignment:o.align||AlignmentType.LEFT, ...sp(o.b||0,o.a||0), shading:o.bg?{fill:o.bg,type:ShadingType.CLEAR}:undefined, indent:o.indent?{left:o.indent}:undefined });
+
+    function sectionHdr(text) {
+      return new Table({ width:{size:9026,type:WidthType.DXA}, columnWidths:[9026],
+        rows:[new TableRow({children:[new TableCell({ borders:nbs, width:{size:9026,type:WidthType.DXA}, shading:{fill:NAVY,type:ShadingType.CLEAR}, margins:{top:80,bottom:80,left:200,right:160},
+          children:[P([R(text,{sz:17,bold:true,c:WHITE})],{b:0,a:0})]})]})]});
+    }
+
+    function infoBox(label, text, accent, bg) {
+      const b = lb("DDDDDD");
+      return new Table({ width:{size:9026,type:WidthType.DXA}, columnWidths:[9026],
+        rows:[new TableRow({children:[new TableCell({ borders:{top:b,bottom:b,left:lb(accent,18),right:b},
+          width:{size:9026,type:WidthType.DXA}, shading:{fill:bg,type:ShadingType.CLEAR},
+          margins:{top:100,bottom:100,left:180,right:140},
+          children:[P([R(label,{sz:16,bold:true,c:accent})],{b:0,a:50}), P([R(text,{sz:18,c:"2C3E55"})],{b:0,a:0})]})]})]});
+    }
+
+    function gapRow(level, title, desc, levelColor) {
+      const b = lb("EEEEEE");
+      const lcol = level === "TINGGI" ? RED : level === "SEDANG" ? AMB : GREEN;
+      const lbg  = level === "TINGGI" ? "FEECEB" : level === "SEDANG" ? "FFF7E6" : "E6F7EE";
+      return new Table({ width:{size:9026,type:WidthType.DXA}, columnWidths:[1000,8026],
+        rows:[new TableRow({children:[
+          new TableCell({ borders:{top:b,bottom:b,left:lb(lcol,16),right:nb}, width:{size:1000,type:WidthType.DXA}, shading:{fill:lbg,type:ShadingType.CLEAR}, margins:{top:70,bottom:70,left:100,right:80}, verticalAlign:VerticalAlign.CENTER,
+            children:[P([R(level,{sz:15,bold:true,c:lcol})],{b:0,a:0,align:AlignmentType.CENTER})] }),
+          new TableCell({ borders:{top:b,bottom:b,left:nb,right:b}, width:{size:8026,type:WidthType.DXA}, shading:{fill:"F8FAFB",type:ShadingType.CLEAR}, margins:{top:70,bottom:70,left:120,right:100},
+            children:[P([R(title,{sz:17,bold:true,c:"0F2040"})],{b:0,a:30}), P([R(desc,{sz:17,c:"2C3E55"})],{b:0,a:0})] })
+        ]})]});
+    }
+
+    function gap(n=60) { return P([R("")],{b:n,a:0}); }
+
+    const slides_data = [
+      { title: "01 · Kondisi & Arah Pembahasan", items: [
+        { type:"heading", text:"Menuju SOP Kredit Pensiun yang Lebih Kuat & Operasional" },
+        { type:"body", text:"SOP Kupen telah menjadi fondasi pelayanan kredit pensiun. Dokumen analisis ini hadir untuk memperkuatnya — agar lebih lengkap, lebih jelas, dan lebih mudah dijalankan secara konsisten di lapangan." },
+        { type:"stats", items:["4 Aspek Dianalisis","13 Gap Teridentifikasi","9 Dokumen Referensi","8 Gap Ekosistem"] },
+        { type:"callout", label:"Tujuan Akhir", text:"SOP Kupen yang dapat dipahami dan dijalankan secara mandiri oleh petugas baru — tanpa bergantung pada penjelasan lisan, tanpa interpretasi yang berbeda-beda antar unit.", accent:SKY, bg:"EBF4FF" },
+      ]},
+      { title: "02 · Konteks & Latar Belakang", items: [
+        { type:"body", text:"SOP Kupen adalah acuan utama seluruh Unit Bisnis dalam proses penyaluran kredit pensiun. Dokumen ini bersifat lintas fungsi — melibatkan Marketing, Operasional, Legal, Loan Monitoring, hingga Frontliner." },
+        { type:"callout", label:"Dua Lapisan Analisis", text:"Lapisan 1: Gap pada SOP Kupen itu sendiri. Lapisan 2: Apakah dokumen referensi yang diklaim mengisi gap tersebut benar-benar menjawab kebutuhan operasional di lapangan?", accent:SKY, bg:"EBF4FF" },
+        { type:"bullets", label:"Dampak Apabila Tidak Ditangani:", items:["Ketidakseragaman pelaksanaan proses kredit di lapangan","Potensi pelanggaran ketentuan yang tidak disengaja karena ketidakjelasan prosedur","Risiko operasional yang tidak teridentifikasi sejak awal","Penurunan kualitas kredit akibat proses pemantauan yang tidak terstandar"] },
+      ]},
+      { title: "03 · Peta Kelengkapan SOP", items: [
+        { type:"body", text:"SOP Kupen sudah memiliki fondasi yang kuat pada Aspek Produk. Ketimpangan terjadi pada aspek-aspek operasional yang menentukan konsistensi eksekusi di lapangan." },
+        { type:"aspectTable" },
+      ]},
+      { title: "04 · Gap: Aspek Sistem", items: [
+        { type:"gaprow", level:"TINGGI", title:"Flagging Tidak Didefinisikan Secara Prosedural", desc:"Petugas tidak memahami kapan flagging harus dipasang, bagaimana memverifikasinya, dan apa konsekuensi jika terlewat." },
+        { type:"gaprow", level:"TINGGI", title:"Tidak Ada SLA Pengiriman Daftar Nominatif Tagihan", desc:"Kupen Hybrid mengandalkan ketepatan waktu (tgl 25 dan tgl 5). Tanpa SLA tertulis, keterlambatan tidak dapat dikenai tindakan korektif." },
+        { type:"gaprow", level:"TINGGI", title:"Auto Settlement & Standing Instruction Tidak Diatur Prosedural", desc:"Tidak ada panduan standar verifikasi sebelum kredit dinyatakan aktif." },
+        { type:"gaprow", level:"SEDANG", title:"Mekanisme Reversal Tidak Memiliki SLA Pengajuan", desc:"SOP mengatur batas eksekusi (H+1), tetapi batas waktu pengajuan persetujuan tidak diatur." },
+        { type:"gaprow", level:"SEDANG", title:"DMS/DCRM Disebutkan Sebagai Aktivitas Wajib Tanpa Prosedur Ringkas", desc:"Petugas baru tidak memiliki panduan tentang apa yang diperiksa, kapan diajukan, dan implikasinya." },
+      ]},
+      { title: "05 · Gap: Aspek SDM", items: [
+        { type:"gaprow", level:"TINGGI", title:"Jalur Eskalasi Komite Kredit Tidak Terdefinisi", desc:"Prosedur jika limit terlampaui — siapa yang dieskalasi dan dalam berapa hari — belum ada." },
+        { type:"gaprow", level:"TINGGI", title:"Matriks Distribusi Tugas Terpecah Per Skenario (A.1, A.2, A.3)", desc:"Petugas yang menangani skenario campuran tidak memiliki panduan yang jelas." },
+        { type:"gaprow", level:"SEDANG", title:"SLA dan Batas Kewenangan Loan Monitoring Tidak Jelas", desc:"Batas hari pemicu SP1, SP2, SP3 dan kapan eskala ke Remedial tidak terdefinisi." },
+        { type:"gaprow", level:"SEDANG", title:"Ketentuan Pensiun Janda Hanya di Footnote", desc:"Kewajiban kunjungan kediaman berisiko terlewati karena hanya ada di footnote tabel distribusi." },
+        { type:"gaprow", level:"RENDAH", title:"Standar Kompetensi Minimum Per Peran Belum Ditetapkan", desc:"Kompetensi minimum untuk RO, Loan Monitoring, dan Bagian Operasional Kupen belum tercantum." },
+      ]},
+      { title: "06 · Gap: Infrastruktur & Decision Tree", items: [
+        { type:"gaprow", level:"TINGGI", title:"Dokumen Rujukan Tidak Memiliki Kode Standar", desc:"SOP merujuk ke lebih dari 8 dokumen dengan nama panjang yang tidak konsisten. Sulit dilacak dan diverifikasi." },
+        { type:"gaprow", level:"SEDANG", title:"Tidak Ada Registri Terpusat Dokumen Ekosistem Kupen", desc:"Petugas tidak memiliki satu tempat untuk melihat seluruh dokumen yang berlaku dan saling terkait." },
+        { type:"gaprow", level:"SEDANG", title:"Elemen Minimum MCC & Formulir Aplikasi Belum Distandarkan", desc:"Diwajibkan, namun elemen minimum yang harus ada belum dijelaskan." },
+        { type:"callout", label:"Decision Tree: Belum Ada", text:"Flowchart urutan tahapan ada, namun tidak terdapat panduan navigasi yang membantu petugas menentukan alur tepat berdasarkan kondisi aktual. 5 skenario yang perlu dicakup: Kupen Baru/Take Over · Kupen II/III · Kupen Rehab · Kupen Hybrid · Penanganan Keterlambatan & Collection.", accent:RED, bg:"FEECEB" },
+      ]},
+      { title: "07-10 · Ekosistem Dokumen & Gap", items: [
+        { type:"body", text:"SOP Kupen merujuk ke 9 dokumen referensi. Dari telaah terhadap JUK-FLG-TSP saja, teridentifikasi 8 gap antara SOP Kupen dan dokumen yang diklaim mengisinya." },
+        { type:"callout", label:"Temuan Utama: Lapisan Integrasi yang Hilang", text:"JUK-FLG-TSP ada dan isinya cukup detail secara teknis. Masalahnya adalah ketidakhadiran lapisan integrasi yang menyambungkan dokumen teknis dengan konteks operasional kredit di SOP Kupen. SOP menjawab 'apa', JUK menjawab 'bagaimana di sistem', namun keduanya tidak menjawab 'kapan, oleh siapa, dan jika gagal'.", accent:RED, bg:"FEECEB" },
+        { type:"bullets", label:"8 Gap Ekosistem Teridentifikasi:", items:["Proses persetujuan dua tahap tidak tercermin di SOP Kupen","Tidak ada SLA antara submit dari cabang dan flagging efektif","Booking 24 jam — tidak ada ketentuan tindakan jika expired","Tidak ada ketentuan jika status flagging 'Booked di Mitra Lain'","Open flagging saat pelunasan tidak diatur secara lengkap","Mekanisme top up flagging Kupen II/III tidak dijelaskan","Biaya flagging tidak disebutkan di SOP Kupen","JUK-FLG-TSP tidak menyebut SOP Kupen — keterkaitan satu arah"] },
+      ]},
+      { title: "11-12 · Kerangka Penyempurnaan & Kesimpulan", items: [
+        { type:"callout", label:"Pendekatan Empat Aspek", text:"Penyempurnaan tidak mengganti fondasi Aspek Produk yang sudah ada, melainkan memperkuatnya: (1) Sistem — lengkapi SLA dan prosedur verifikasi, (2) SDM — integrasikan matriks tugas dan definisikan eskalasi, (3) Infrastruktur — terapkan kode standar dan registri terpusat, plus (4) Decision Tree untuk 5 skenario utama Kupen.", accent:SKY, bg:"EBF4FF" },
+        { type:"bullets", label:"6 Prinsip Penyempurnaan:", items:["Satu dokumen, satu tafsir","Semua istilah teknis didefinisikan","Setiap aktivitas punya pemilik dan batas waktu","Semua rujukan dapat dilacak","SOP dapat dibaca mandiri","Dokumen referensi terhubung secara bilateral"] },
+        { type:"callout", label:"Tujuan Akhir", text:"SOP Kupen yang dapat dijalankan secara konsisten oleh seluruh unit bisnis, dipahami secara mandiri oleh petugas baru, dan didukung oleh ekosistem dokumen yang terhubung secara bilateral.", accent:GREEN, bg:"E6F7EE" },
+      ]},
+    ];
+
+    const numbering = { config:[{ reference:"bul", levels:[{ level:0, format:LevelFormat.BULLET, text:"\u2022", alignment:AlignmentType.LEFT, style:{ paragraph:{ indent:{left:440,hanging:220},...sp(28,28) }, run:{font:"Calibri",size:19} } }] }] };
+
+    const children = [];
+
+    slides_data.forEach((slide, si) => {
+      if (si > 0) children.push(P([new TextRun({text:"",break:1})], {b:0,a:0}));
+      // Slide section header
+      children.push(sectionHdr(slide.title));
+      children.push(gap(40));
+
+      slide.items.forEach(item => {
+        if (item.type === "heading") {
+          children.push(P([R(item.text,{sz:26,bold:true,c:NAVY})],{b:0,a:60}));
+        } else if (item.type === "body") {
+          children.push(P([R(item.text,{sz:19,c:"2C3E55"})],{b:0,a:60}));
+        } else if (item.type === "callout") {
+          children.push(infoBox(item.label, item.text, item.accent, item.bg));
+          children.push(gap(40));
+        } else if (item.type === "bullets") {
+          children.push(P([R(item.label,{sz:18,bold:true,c:NAVY})],{b:20,a:30}));
+          item.items.forEach(bi => {
+            children.push(new Paragraph({ numbering:{reference:"bul",level:0}, children:[R(bi,{sz:18,c:"2C3E55"})], ...sp(24,24) }));
+          });
+          children.push(gap(30));
+        } else if (item.type === "stats") {
+          const b = lb("EEEEEE");
+          children.push(new Table({ width:{size:9026,type:WidthType.DXA}, columnWidths:[2256,2257,2256,2257],
+            rows:[new TableRow({children: item.items.map((st,ii) => {
+              const parts = st.split(" ");
+              const num = parts[0]; const lbl = parts.slice(1).join(" ");
+              return new TableCell({ borders:nbs, width:{size:2256+(ii%2),type:WidthType.DXA}, shading:{fill:"EBF4FF",type:ShadingType.CLEAR}, margins:{top:100,bottom:100,left:100,right:80},
+                children:[P([R(num,{sz:30,bold:true,c:NAVY})],{b:0,a:16,align:AlignmentType.CENTER}), P([R(lbl,{sz:15,c:SLATE})],{b:0,a:0,align:AlignmentType.CENTER})] });
+            })})]
+          }));
+          children.push(gap(40));
+        } else if (item.type === "aspectTable") {
+          const aspects = [
+            ["PRODUK","MEMADAI",GREEN,"E6F7EE","Kategori produk, syarat nasabah, suku bunga, fee, dan persyaratan dokumen telah diatur dengan baik."],
+            ["SISTEM","PERLU PENGUATAN",SKY,"EBF4FF","Flagging, autentikasi/SPTB, auto settlement, DMS/DCRM, dan reversal disebutkan tetapi tidak dijabarkan prosedurnya."],
+            ["SDM","PERLU PENGUATAN",AMB,"FFF7E6","Distribusi tugas terpecah per skenario tanpa kerangka terpadu. Eskalasi dan batas kewenangan tidak terdefinisi."],
+            ["INFRASTRUKTUR","PERLU PERBAIKAN","D4681E","FEF3EB","Dokumen dirujuk tanpa kode atau tautan yang dapat diverifikasi. Tidak ada registri terpusat."],
+            ["DECISION TREE","BELUM ADA",RED,"FEECEB","Tidak terdapat panduan navigasi berdasarkan kondisi aktual yang dihadapi petugas di lapangan."],
+          ];
+          const b = lb("EEEEEE");
+          aspects.forEach(([aspek,status,ac,bg,ket]) => {
+            children.push(new Table({ width:{size:9026,type:WidthType.DXA}, columnWidths:[1600,1600,5826],
+              rows:[new TableRow({children:[
+                new TableCell({ borders:{top:b,bottom:b,left:lb(ac,16),right:nb}, width:{size:1600,type:WidthType.DXA}, shading:{fill:bg,type:ShadingType.CLEAR}, margins:{top:70,bottom:70,left:120,right:80}, verticalAlign:VerticalAlign.CENTER,
+                  children:[P([R(aspek,{sz:16,bold:true,c:NAVY})],{b:0,a:0})] }),
+                new TableCell({ borders:{top:b,bottom:b,left:nb,right:nb}, width:{size:1600,type:WidthType.DXA}, shading:{fill:bg,type:ShadingType.CLEAR}, margins:{top:70,bottom:70,left:80,right:80}, verticalAlign:VerticalAlign.CENTER,
+                  children:[P([R(status,{sz:15,bold:true,c:ac})],{b:0,a:0})] }),
+                new TableCell({ borders:{top:b,bottom:b,left:nb,right:b}, width:{size:5826,type:WidthType.DXA}, shading:{fill:"F8FAFB",type:ShadingType.CLEAR}, margins:{top:70,bottom:70,left:120,right:100},
+                  children:[P([R(ket,{sz:17,c:"2C3E55"})],{b:0,a:0})] }),
+              ]})]
+            }));
+            children.push(gap(8));
+          });
+          children.push(gap(30));
+        } else if (item.type === "gaprow") {
+          children.push(gapRow(item.level, item.title, item.desc));
+          children.push(gap(8));
+        }
+      });
+
+      // Page break between slides (except last)
+      if (si < slides_data.length - 1) {
+        children.push(P([new PageBreak()],{b:0,a:0}));
+      }
+    });
+
+    const doc = new Document({
+      numbering,
+      styles: { default: { document: { run: { font:"Calibri", size:20, color:"1A2C3D" } } } },
+      sections:[{
+        properties:{ page:{ size:{width:11906,height:16838}, margin:{top:900,right:1060,bottom:900,left:1060} } },
+        headers:{ default: new Header({ children:[
+          P([R("Analisa Gap & Penyempurnaan SOP Kredit Pensiun (Kupen)",{sz:16,bold:true,c:NAVY}), R("   |   TERBATAS",{sz:15,c:RED})],{b:0,a:60})
+        ]})},
+        footers:{ default: new Footer({ children:[
+          new Paragraph({ children:[
+            new TextRun({text:"Tim Penyusun SOP Kredit Pensiun  |  Halaman ",font:"Calibri",size:15,color:GRAYLT}),
+            new TextRun({children:[PageNumber.CURRENT],font:"Calibri",size:15,color:GRAYLT}),
+            new TextRun({text:" dari ",font:"Calibri",size:15,color:GRAYLT}),
+            new TextRun({children:[PageNumber.TOTAL_PAGES],font:"Calibri",size:15,color:GRAYLT}),
+          ], alignment:AlignmentType.RIGHT, ...sp(60,0) })
+        ]})},
+        children
+      }]
+    });
+
+    Packer.toBlob(doc).then(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Analisa_Gap_SOP_Kupen.docx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      btn.innerHTML = '📄 Export ke DOCX';
       btn.disabled = false;
-    }, 200);
+    });
+  } catch(e) {
+    console.error(e);
+    alert('Terjadi kesalahan saat membuat DOCX: ' + e.message);
+    btn.innerHTML = '📄 Export ke DOCX';
+    btn.disabled = false;
   }
+}
 </script>
 </body>
 </html>
-
